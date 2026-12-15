@@ -1,0 +1,143 @@
+import { firebaseConfig } from './config.js';
+import * as fb from './fb.js';
+import * as C from './calc.js';
+
+const APP = '1.0.0', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
+const $ = s => document.querySelector(s), { esc, money, md, eok } = C;
+let R = [], at = 0, F = '전체', homeId = null, month = null, cur = 'today', loadedAt = 0, installer = null;
+const rep = () => R[at], latest = () => at === 0;
+const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v.slice(0, 45))); } catch {} }, clear() { try { localStorage.removeItem(KEY); } catch {} } };
+const toast = t => { $('#toast').textContent = t; $('#toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('#toast').classList.remove('on'), 2600); };
+
+/* ---------- 조각 ---------- */
+const pic = (d, cls = '') => { const u = C.safeUrl(d.imageUrl, true); return u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="${cls} noimg">이미지<br>없음</span>`; };
+const ring = q => q == null ? '' : `<span class="ring"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="20"/><circle cx="25" cy="25" r="20" stroke-dasharray="126" stroke-dashoffset="${126 * (1 - q / 100)}"/></svg><span style="position:relative">${Math.round(q)}</span></span>`;
+const badge = d => d.decision === '추천' ? `<span class="b g">${C.off(d) > 0 ? C.off(d) + '% 할인' : '추천'}</span>` : `<span class="b ${d.decision === '비추천' ? 'r' : 'n'}">${esc(d.decision)}</span>`;
+const chev = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 7 5 5 5-5"/></svg>';
+const line = (pts, f) => { const W = 320, v = pts.map(p => p.v), a = Math.min(...v), b = Math.max(...v), X = i => 44 + i * (W - 88) / (pts.length - 1), Y = n => 118 - (n - a) / (b - a || 1) * 72, P = pts.map((p, i) => X(i) + ' ' + Y(p.v));
+  return `<svg class="ln" viewBox="0 0 ${W} 170" role="img" aria-label="${esc(pts.map(p => p.l + ' ' + f(p.v)).join(', '))}"><path d="M${P.join('L')}L${X(pts.length - 1)} 140L${X(0)} 140Z" fill="#dce8fd"/><path d="M${P.join('L')}" fill="none" stroke="#1f55d8" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>${pts.map((p, i) => `<circle cx="${X(i)}" cy="${Y(p.v)}" r="6" fill="#fff" stroke="#1f55d8" stroke-width="3.5"/><text class="v" x="${X(i)}" y="${Y(p.v) - 15}" text-anchor="middle">${esc(f(p.v))}</text><text x="${X(i)}" y="162" text-anchor="middle">${esc(p.l)}</text>`).join('')}</svg>`; };
+
+/* ---------- 화면 ---------- */
+function drawToday() {
+  const r = rep(), st = C.state(r, latest(), new Date());
+  $('#say').innerHTML = `<span class="new"><i></i><span>${esc(st.chip)}</span>${r ? `<span style="color:var(--blue)">${esc(r.version)}</span>` : ''}</span><h1>${esc(st.title)}</h1>${st.sub ? `<p>${esc(st.sub)}</p>` : ''}${latest() ? '' : '<button class="back" data-at="0">최신 보고서로</button>'}`;
+  if (!r) { $('#todayBody').innerHTML = '<div class="card empty"><h2>아직 받은 보고서가 없습니다</h2><p class="mut" style="margin-top:8px">Muse가 첫 보고서를 올리면 여기에 나옵니다.</p></div>'; return; }
+  const by = C.byId(r), rank = r.ranking.map(id => by.get(id)).filter(Boolean), due = C.upcoming(r, latest() ? new Date() : new Date(r.checkedAt)), ch = C.changes(r, R[at + 1]);
+  const nx = due[0];
+  $('#todayBody').innerHTML = `<div class="stats">
+  <button class="card" data-go="deals" data-f0="추천"><span><span class="big">${rank.length}<small>개</small></span><span class="mut" style="display:block">오늘 추천하는 상품</span></span><span class="trio" style="padding-left:20px">${rank.slice(0, 3).map(d => pic(d)).join('')}</span></button>
+  <div class="card">${nx ? `<span><span class="b">${esc(C.when(nx.at).join(' '))}</span></span><div class="big" style="margin-top:10px">${nx.left === 0 ? '오늘' : `${nx.left}<small>일</small>`}</div><p class="mut">${esc(nx.title)}</p>` : '<div class="big">없음</div><p class="mut">다가오는 일정</p>'}</div>
+  <div class="card"><span><span class="b n">${R[at + 1] ? md(R[at + 1].reportDate) + ' 대비' : '첫 보고서'}</span></span><div class="big" style="margin-top:10px">${ch ? ch.length : '-'}${ch ? '<small>건</small>' : ''}</div><p class="mut">${ch ? '달라진 것' : '비교할 보고서가 없습니다'}</p></div></div>
+  ${ch?.length ? `<div class="head"><h2>달라진 것</h2></div><div class="card chg">${ch.map(c => `<button ${c.home ? `data-h="${esc(c.id)}" data-go="homes"` : `data-d="${esc(c.id)}"`}><span><h3>${esc(c.name)}</h3><span class="mut">${esc(c.text)}</span></span><span class="b ${c.tone}">${esc(c.tag)}</span></button>`).join('')}${ch.length > 5 ? `<button class="more" data-more>${ch.length - 5}건 더 보기</button>` : ''}</div>` : ''}
+  <div class="two"><div><div class="head"><h2>추천 순위</h2><span class="mut">취향·조건 점수</span></div>${rank.length ? `<div class="rank">${rank.map(d => `<button data-d="${esc(d.id)}">${pic(d)}<span><h3>${esc(d.title)}</h3><span class="price">${money(d.price, d.currency)}</span>${C.off(d) > 0 ? ` <span class="b g">${C.off(d)}%</span>` : ''}</span>${ring(d.score)}</button>`).join('')}</div>` : '<div class="card"><p class="mut">오늘은 추천할 상품이 없습니다.</p></div>'}</div>
+  <div><div class="head"><h2>다가오는 일정</h2></div><ul class="card due">${due.length ? due.map(x => { const [a, b] = C.when(x.at); return `<li><time>${a}<small>${b || ''}</small></time><span><h3>${esc(x.title)}</h3>${x.note ? `<span class="mut">${esc(x.note)}</span>` : ''}</span></li>`; }).join('') : '<li style="display:block"><span class="mut">예정된 일정이 없습니다.</span></li>'}</ul></div></div>
+  <p class="mut" style="text-align:center;margin-top:24px">${esc(r.version)} · ${C.longDay(r.reportDate)} ${C.hm(r.checkedAt)} 확인</p>`;
+}
+const note = d => d.endsAt ? C.when(d.endsAt).join(' ') + '까지' : d.targetMax != null ? '목표 ' + C.target(d) : d.stock || '';
+function drawDeals() {
+  const r = rep(); $('#dealsub').innerHTML = r ? `판매처 페이지에서 확인한 가격입니다.<br>${C.longDay(r.reportDate)} ${C.hm(r.checkedAt)}` : '';
+  if (!r) { $('#filters').innerHTML = $('#dealmore').innerHTML = ''; $('#dealgrid').innerHTML = '<div class="card empty"><p class="mut">아직 받은 보고서가 없습니다.</p></div>'; return; }
+  const all = C.sorted(r), main = all.filter(d => !['감시', '건너뜀'].includes(d.decision)), prev = R[at + 1] && C.byId(R[at + 1]);
+  const fs = ['전체', ...['추천', '대기', '비추천'].filter(x => main.some(d => d.decision === x)), ...new Set(main.map(d => d.category))]; if (!fs.includes(F)) F = '전체';
+  $('#filters').innerHTML = fs.map(f => `<button class="chip" data-f="${esc(f)}" aria-pressed="${f === F}">${esc(f)}</button>`).join('');
+  $('#dealgrid').innerHTML = main.map(d => { const t = C.diff(d, prev); return `<button class="deal" data-d="${esc(d.id)}" data-c="${esc(d.category)}" data-v="${esc(d.decision)}"${F === '전체' || F === d.category || F === d.decision ? '' : ' hidden'}>${pic(d, 'ph')}<span class="tx"><span>${badge(d)}${t && t.tag !== d.decision ? `<span class="b ${t.tone}">${esc(t.tag)}</span>` : ''}</span><h3>${esc(d.title)}</h3><span class="price">${money(d.price, d.currency)}</span>${C.off(d) > 0 ? `<s>${money(d.listPrice, d.currency)}</s>` : ''}<span class="mut">${esc(d.reason)}</span><span class="mut" style="margin-top:auto;padding-top:8px;font-weight:600;color:var(--blue)">${esc(note(d))}</span></span></button>`; }).join('') || '<div class="card empty"><p class="mut">오늘은 볼 만한 상품이 없습니다.</p></div>';
+  const fold = (t, l) => l.length ? `<details><summary>${t} ${l.length}개${chev}</summary><ul class="rows">${l.map(d => `<li><button data-d="${esc(d.id)}"><span>${esc(d.title)}<small>${esc(d.reason)}</small></span><b>${money(d.price, d.currency)}</b></button></li>`).join('')}</ul></details>` : '';
+  $('#dealmore').innerHTML = fold('지켜보는 것', all.filter(d => d.decision === '감시')) + fold('건너뛰기로 한 것', all.filter(d => d.decision === '건너뜀'));
+}
+function drawHomes() {
+  const r = rep(), H = r ? [...r.homes].sort((a, b) => (a.salePrice ?? 0) - (b.salePrice ?? 0)) : [];
+  $('#homesub').textContent = r ? (r.homesChangedAt ? `마지막으로 바뀐 날 ${C.longDay(r.homesChangedAt)}` : `${C.longDay(r.reportDate)} 확인`) : '';
+  if (!H.length) { $('#homesBody').innerHTML = '<div class="card empty"><p class="mut">이사 후보가 없습니다.</p></div>'; return; }
+  if (!H.some(h => h.id === homeId)) homeId = H[H.length - 1].id;
+  const { base, top } = C.scale(H);
+  $('#homesBody').innerHTML = `<div class="card"><h2>후보 ${H.length}곳 실거래 비교</h2><p class="mut">막대를 누르면 아래 내용이 바뀝니다.</p><div class="cols" style="--n:${H.length}">${H.map((h, i) => `<button data-h="${esc(h.id)}" aria-pressed="${h.id === homeId}"><b>${h.salePrice ? eok(h.salePrice) : '?'}</b><i class="${h.salePrice ? '' : 'q'}" style="height:${h.salePrice ? Math.max(8, (h.salePrice - base) / (top - base) * 140) : 40}px;animation-delay:${i * 45}ms"></i><span>${C.shortName(h).map(esc).join('<br>')}</span></button>`).join('')}</div><p class="mut" style="margin-top:10px">단위 억 원. 막대는 ${eok(base).replace(/\.?0+$/, '')}억 원부터 그렸습니다.${H.some(h => !h.salePrice) ? ' 물음표는 가격 미확인입니다.' : ''}</p></div><div id="home" class="homegrid" style="grid-template-columns:minmax(0,1fr)"></div>`;
+  drawHome();
+}
+function drawHome() {
+  const h = rep().homes.find(x => x.id === homeId); if (!h) return;
+  document.querySelectorAll('.cols button').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === homeId));
+  const basis = [h.saleDate && md(h.saleDate), h.priceBasis, h.saleFloor != null && h.saleFloor + '층'].filter(Boolean).join(' '), hist = C.homeHistory(h, R.slice(at));
+  const facts = [h.builtYear && h.builtYear + '년', h.households && h.households.toLocaleString('ko-KR') + '세대', h.areaM2 && `전용 ${h.areaM2}㎡`, h.askingPrice && `호가 ${eok(h.askingPrice)}억`, ...(h.facts || [])].filter(Boolean);
+  $('#home').innerHTML = `<div class="card"><h2>${esc(h.name)}</h2><div class="big" style="margin-top:8px">${h.salePrice ? `${eok(h.salePrice)}<small>억</small>` : '<small>가격 미확인</small>'}</div>${basis ? `<span class="b">${esc(basis)}</span> ` : ''}<span class="b n">${esc(h.decision)}</span><div class="facts">${facts.map(x => `<span class="b n">${esc(x)}</span>`).join('')}</div><div class="why"><p><b>판단</b>${esc(h.reason)}</p>${h.downside ? `<p><b>단점</b>${esc(h.downside)}</p>` : ''}${h.unknowns?.length ? `<p><b>미확인</b>${esc(h.unknowns.join(', '))}</p>` : ''}</div></div>`
+    + (hist.length > 1 ? `<div class="card"><h3>실거래 흐름</h3>${line(hist, n => eok(n) + '억')}<p class="mut">층이 서로 다르면 같은 조건의 비교가 아닙니다.</p></div>` : '')
+    + (h.commutes?.length ? `<div class="com">${h.commutes.map(c => `<div class="card"><h3>${esc(c.to)}</h3><div class="big" style="margin-top:6px">${esc(c.minutes)}<small>분</small></div><p class="mut">${esc(c.route || '')}</p></div>`).join('')}</div><p class="mut" style="padding:0 4px">${C.longDay(h.commutes[0].measuredAt)} ${C.hm(h.commutes[0].measuredAt)}에 조회한 시간입니다.</p>` : '');
+}
+function drawRules() {
+  const c = rep()?.criteria; $('#rg').innerHTML = c ? [['좋아하는 것', '', c.prefer], ['추천하지 않는 것', 'no', c.exclude], ['이미 있거나 예판한 것', '', c.owned]].filter(a => a[2]?.length).map(a => `<div class="card"><h2>${a[0]}</h2><div class="tags ${a[1]}">${a[2].map(x => `<span>${esc(x)}</span>`).join('')}</div></div>`).join('') : '<div class="card empty"><p class="mut">아직 받은 보고서가 없습니다.</p></div>';
+}
+function drawBox() {
+  const today = C.kst(new Date()); month ||= (rep()?.reportDate || today).slice(0, 7);
+  const [y, m] = month.split('-').map(Number), lead = new Date(Date.UTC(y, m - 1, 1)).getUTCDay(), n = new Date(Date.UTC(y, m, 0)).getUTCDate(), idx = new Map(R.map((r, i) => [r.reportDate, i])), first = R.at(-1)?.reportDate;
+  const cells = Array.from({ length: n }, (_, i) => { const d = `${month}-${String(i + 1).padStart(2, '0')}`, k = i + 1 === n ? ' data-k="m"' : (lead + i) % 7 === 0 ? ' data-k="w"' : '', j = idx.get(d); return j != null ? `<button data-at="${j}"${k} class="${j === at ? 'sel' : ''}" aria-label="${C.longDay(d)} 보고서">${i + 1}</button>` : `<span${k} class="${first && d > first && d < today ? 'miss' : ''}">${i + 1}</span>`; }).join('');
+  $('#boxBody').innerHTML = `<div class="rg"><div class="card"><div class="calh"><h2>${y}년 ${m}월</h2><div><button data-mon="-1" aria-label="이전 달"${first && month <= first.slice(0, 7) || !first ? ' disabled' : ''}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 4-6 6 6 6"/></svg></button><button data-mon="1" aria-label="다음 달"${month >= today.slice(0, 7) ? ' disabled' : ''}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 4 6 6-6 6"/></svg></button></div></div><div class="cal">${[...'일월화수목금토'].map(x => `<small>${x}</small>`).join('')}${'<span></span>'.repeat(lead)}${cells}</div><div class="key"><span><i style="background:var(--blue)"></i>받은 보고서</span><span><i style="background:var(--navy);width:7px;height:7px"></i>주간·월간 보고</span><span style="color:var(--red)">빨간 날짜는 미도착</span></div></div>
+  <div class="rg" style="grid-template-columns:minmax(0,1fr);align-content:start"><a class="card wk" href="${ARCHIVE}" target="_blank" rel="noopener"><svg viewBox="0 0 200 150" fill="none" stroke="#7fa4ff" stroke-width="9" stroke-linecap="round" aria-hidden="true"><path d="M22 122V96M54 122V74M86 122V88M118 122V50M150 122V62M182 122V28" opacity=".55"/></svg><h2>주간·월간 리포트 모아보기</h2><p class="mut">Claude에서 열립니다. 주간은 일요일 20:30, 월간은 매월 말일에 추가됩니다.</p></a>
+  <div class="list">${R.slice(0, 10).map((r, i) => `<button class="card" data-at="${i}"><span><h3>${C.longDay(r.reportDate)}</h3><span class="mut">${esc(r.version)} · ${esc(r.headline)}</span></span>${i === 0 ? '<span class="b">최신</span>' : r.status === 'no_change' ? '<span class="b n">변화 없음</span>' : ''}</button>`).join('')}</div></div></div>
+  <div class="foot">${installer ? '<button class="chip" data-install>앱으로 설치</button>' : ''}<button class="chip" data-logout>로그아웃</button></div><p class="mut" style="text-align:center;margin-top:12px">앱 버전 ${APP}</p>`;
+}
+const draw = () => { drawToday(); drawDeals(); drawHomes(); drawRules(); drawBox(); };
+
+function openDeal(id) {
+  const r = rep(), d = C.byId(r).get(id); if (!d) return;
+  const h = C.priceHistory(id, R.slice(at)), u = C.safeUrl(d.url), im = C.safeUrl(d.imageUrl, true), g = C.gauge(d), n = note(d);
+  const x = '<button class="x" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m4 4 10 10M14 4 4 14"/></svg></button>', pos = v => `clamp(54px,${v}%,calc(100% - 54px))`;
+  $('#dlg').innerHTML = `<div class="dimg"${im ? '' : ' style="height:72px;background:none"'}>${im ? `<img src="${esc(im)}" alt="${esc(d.title)}" referrerpolicy="no-referrer">` : ''}${x}</div><div class="db"><div><span>${badge(d)}${n ? ` <span class="b n">${esc(n)}</span>` : ''}</span><h2 id="dt" style="margin-top:10px">${esc(d.title)}</h2><div class="big" style="margin-top:4px">${d.price == null ? '<small>가격 미확인</small>' : d.currency === 'USD' ? money(d.price, 'USD') : d.price.toLocaleString('ko-KR') + '<small>원</small>'}</div>${C.off(d) > 0 ? `<s>${money(d.listPrice, d.currency)}</s>` : ''}</div>
+  <div class="card why" style="margin:0"><p><b>${d.decision === '추천' ? '추천 이유' : '판단'}</b>${esc(d.reason)}</p>${d.downside ? `<p><b>단점</b>${esc(d.downside)}</p>` : ''}${d.stock && n !== d.stock ? `<p><b>재고</b>${esc(d.stock)}</p>` : ''}${d.unknowns?.length ? `<p><b>미확인</b>${esc(d.unknowns.join(', '))}</p>` : ''}</div>
+  ${g ? `<div class="card"><h3>목표가까지</h3><div class="gauge"><i style="left:${g.a}%;width:${g.b - g.a}%"></i><u style="left:${g.p}%"></u><span style="left:${pos(g.p)};top:-32px;font-weight:600">현재 ${money(d.price, d.currency)}</span><span style="left:${pos((g.a + g.b) / 2)};top:22px;color:var(--mut)">목표 ${C.target(d)}</span></div></div>` : ''}
+  <div class="card"><h3>가격 기록</h3>${h.pts.length > 1 ? line(h.pts, n => d.currency === 'USD' ? '$' + n : n >= 1e6 ? (n / 1e4).toFixed(1) + '만' : n.toLocaleString('ko-KR')) : `<p class="mut" style="margin-top:4px">${h.days > 1 ? `${md(h.first)}부터 ${h.days}번 확인했고 가격은 그대로입니다.` : `${C.longDay(r.reportDate)}이 첫 기록입니다. 가격이 바뀌면 그래프로 나옵니다.`}</p>`}</div>
+  ${u ? `<a class="go" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(d.seller)}에서 보기</a>` : '<p class="mut" style="text-align:center">판매처 주소가 없습니다.</p>'}</div>`;
+  $('#dlg').showModal(); $('#dlg').scrollTop = 0;
+}
+
+/* ---------- 이동 ---------- */
+const N = [['today', '오늘', '<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'], ['deals', '핫딜', '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.4"/>'], ['homes', '이사', '<path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/>'], ['rules', '기준', '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'], ['box', '보고함', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>']];
+$('#nav').innerHTML = N.map(n => `<button data-go="${n[0]}"><svg viewBox="0 0 24 24">${n[2]}</svg>${n[1]}</button>`).join('');
+function show(id, first) { cur = id; N.forEach((n, i) => { const v = document.getElementById(n[0]), on = n[0] === id; v.hidden = !on; v.classList.toggle('in', on && !first); const b = $('#nav').children[i]; on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); if (on) $('#nav').style.setProperty('--i', i); }); scrollTo(0, 0); }
+const route = first => { const h = location.hash.slice(1); show(N.some(n => n[0] === h) ? h : 'today', first); };
+const go = id => location.hash.slice(1) === id ? show(id) : location.hash = id;
+addEventListener('hashchange', () => { if ($('#dlg').open) $('#dlg').close(); route(); });
+document.addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (e.target === $('#dlg') || b?.classList.contains('x')) return $('#dlg').close(); if (!b) return; const s = b.dataset;
+  if (s.more !== undefined) return b.parentNode.classList.add('all');
+  if (s.f0) { F = s.f0; drawDeals(); }
+  if (s.h) { homeId = s.h; s.go ? drawHomes() : drawHome(); }
+  if (s.at) { at = +s.at; F = '전체'; draw(); return go('today'); }
+  if (s.go) return go(s.go);
+  if (s.d) return openDeal(s.d);
+  if (s.f) { F = s.f; document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); document.querySelectorAll('.deal').forEach(c => c.hidden = !(F === '전체' || c.dataset.c === F || c.dataset.v === F)); }
+  if (s.mon) { const [y, m] = month.split('-').map(Number); month = new Date(Date.UTC(y, m - 1 + +s.mon, 1)).toISOString().slice(0, 7); drawBox(); }
+  if (s.install !== undefined) { installer.prompt(); await installer.userChoice; installer = null; drawBox(); }
+  if (s.logout !== undefined) { store.clear(); R = []; at = 0; await fb.logout(); }
+  if (b.id === 'refresh') load(true);
+});
+// 판매처가 이미지를 막으면 빈 그림 대신 안내를 보여준다
+document.addEventListener('error', e => { const t = e.target; if (t.tagName !== 'IMG') return; if (t.parentNode.classList.contains('dimg')) { t.parentNode.style.cssText = 'height:72px;background:none'; return t.remove(); } const s = document.createElement('span'); s.className = t.className + ' noimg'; s.innerHTML = '이미지<br>없음'; t.replaceWith(s); }, true);
+
+/* ---------- 불러오기 ---------- */
+async function load(manual) {
+  $('#refresh').classList.add('spin');
+  try {
+    const next = await fb.list(60), keep = latest() ? null : rep()?.reportDate, before = JSON.stringify(R[0] || null);
+    R = next; at = keep ? Math.max(0, R.findIndex(r => r.reportDate === keep)) : 0; store.set(R); loadedAt = Date.now();
+    if (!$('#dlg').open) draw();
+    if (manual) toast(before === JSON.stringify(R[0] || null) ? '새 보고서가 없습니다' : '새로 받았습니다');
+  } catch (e) {
+    if (e.code === 'permission-denied') { store.clear(); R = []; await fb.logout(); $('#login .err').textContent = '이 계정으로는 볼 수 없습니다. owner 계정으로 로그인하세요.'; }
+    else toast('연결이 안 돼 저장해 둔 보고서를 보여드립니다');
+  }
+  $('#refresh').classList.remove('spin');
+}
+const gate = on => { $('#login').hidden = on; $('#main').hidden = $('#nav').hidden = !on; };
+$('#login form').onsubmit = async e => {
+  e.preventDefault(); const b = $('#login .go'), er = $('#login .err'); b.disabled = true; er.textContent = '';
+  let id = $('#lid').value.trim(); if (!id.includes('@')) id += '@example.com';
+  try { await fb.login(id, $('#lpw').value); $('#lpw').value = ''; }
+  catch (x) { er.textContent = { 'auth/invalid-credential': '아이디나 비밀번호가 맞지 않습니다.', 'auth/too-many-requests': '실패가 많아 잠시 막혔습니다. 몇 분 뒤에 다시 하세요.', 'auth/network-request-failed': '인터넷 연결을 확인하세요.' }[x.code] || `로그인하지 못했습니다. (${x.code || x.message})`; }
+  b.disabled = false;
+};
+fb.start(firebaseConfig, user => { gate(!!user); if (!user) return; R = store.get(); at = 0; draw(); route(true); hero(); load(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#main').hidden && Date.now() - loadedAt > 3e5) load(); });
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; if (!$('#main').hidden) drawBox(); });
+addEventListener('appinstalled', () => { installer = null; if (!$('#main').hidden) drawBox(); });
+window.heroOn = () => cur === 'today' && !document.hidden && !$('#dlg').open && scrollY < 560 && !$('#main').hidden;
+let heroed = false; const hero = () => { if (heroed) return; heroed = true; const s = document.createElement('script'); s.src = 'hero.js'; document.body.append(s); };
+if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');

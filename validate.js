@@ -86,6 +86,16 @@ export function validate(text, today = kstToday()) {
     maybe(o, 'downside', v => typeof v === 'string', '글자여야 합니다.', at);
     maybe(o, 'unknowns', strings, '글자 목록이어야 합니다.', at);
     maybe(o, 'sources', v => Array.isArray(v) && v.every(isUrl), '주소 목록이어야 합니다.', at);
+    maybe(o, 'shortName', v => isStr(v) && v.length <= 8, '8자 이하 글자여야 합니다.', at);
+    maybe(o, 'facts', strings, '글자 목록이어야 합니다.', at);
+    maybe(o, 'history', Array.isArray, '목록이어야 합니다.', at);
+    (Array.isArray(o.history) ? o.history : []).forEach((h, i) => {
+      const p = `${at}history[${i}] `;
+      if (!isObj(h)) return bad(p.trim(), '{ } 객체여야 합니다.');
+      need(h, 'date', isDay, '날짜여야 합니다.', p);
+      need(h, 'price', v => isNum(v) && v >= 1e7, '원 단위 숫자여야 합니다.', p);
+      maybe(h, 'floor', isNum, '숫자여야 합니다.', p);
+    });
     maybe(o, 'commutes', Array.isArray, '목록이어야 합니다.', at);
     (Array.isArray(o.commutes) ? o.commutes : []).forEach((c, i) => {
       const p = `${at}commutes[${i}] `;
