@@ -122,8 +122,8 @@ export function validate(text, today = kstToday()) {
   };
 }
 
-// 원문과 저장본이 같은지 사람이 대조하는 8자리 확인 코드
-export async function checkCode(data) {
-  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(data)));
+// 보낸 파일과 받은 글이 같은지 대조하는 8자리 확인 코드. 줄바꿈 방식과 앞뒤 빈칸은 무시한다.
+export async function checkCode(text) {
+  const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text.replace(/\r\n?/g, '\n').trim()));
   return [...new Uint8Array(h)].slice(0, 4).map(b => b.toString(16).padStart(2, '0')).join('').toUpperCase();
 }

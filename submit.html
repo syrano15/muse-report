@@ -24,7 +24,7 @@ button:active{transform:scale(.97)}button:disabled{background:#8c98ba;cursor:def
 [hidden]{display:none!important}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><h1>보고서 등록</h1><p>JSON을 붙여넣으면 검사한 뒤 저장합니다.</p></header>
+<header><h1>보고서 등록</h1><p>보고서 파일을 고르면 검사한 뒤 저장합니다.</p></header>
 <main>
 <section id="result" role="status" aria-live="polite"></section>
 <section id="loginBox" hidden><h2>로그인</h2>
@@ -32,7 +32,9 @@ button:active{transform:scale(.97)}button:disabled{background:#8c98ba;cursor:def
  <label for="password">비밀번호</label><input id="password" name="password" type="password" autocomplete="current-password" required>
  <button id="loginBtn">로그인</button></form></section>
 <section id="sendBox" hidden><div class="who"><span id="who"></span><button class="sub" id="logout" type="button">로그아웃</button></div>
- <form id="sendForm"><label for="json">보고서 JSON</label><textarea id="json" name="json" spellcheck="false" autocomplete="off" required></textarea>
+ <form id="sendForm"><label for="file">보고서 파일</label><input id="file" type="file" accept=".json,.txt,application/json,text/plain">
+ <label for="code">확인 코드</label><input id="code" name="code" maxlength="8" autocomplete="off" spellcheck="false" required>
+ <label for="json">보고서 JSON</label><textarea id="json" name="json" spellcheck="false" autocomplete="off" required></textarea>
  <button id="sendBtn">검사하고 등록</button></form></section>
 </main>
 <script type="module">
@@ -67,16 +69,19 @@ else {
     $('loginBtn').disabled = false;
   };
   $('logout').onclick = () => { $('result').replaceChildren(); fb.logout(); };
+  $('file').onchange = async () => { const f = $('file').files[0]; if (f) $('json').value = await f.text(); };
   $('sendForm').onsubmit = async e => {
     e.preventDefault();
+    const want = $('code').value.trim().toUpperCase(), got = await checkCode($('json').value);
+    if (want !== got) return say('bad', '등록하지 않았습니다. 확인 코드가 다릅니다', [`보낸 쪽 코드 ${want}`, `받은 내용 코드 ${got}`, '내용이 원본과 다릅니다. 옮겨 적지 말고 파일을 선택하세요.']);
     const r = validate($('json').value);
     if (!r.ok) return say('bad', `등록하지 않았습니다. 고칠 곳 ${r.errors.length}개`, r.errors);
     $('sendBtn').disabled = true; $('sendBtn').textContent = '저장 중';
     try {
-      const sent = await checkCode(r.data), saved = await checkCode(await fb.save(r.data)), s = r.summary;
-      if (sent !== saved) throw new Error('저장된 내용이 보낸 내용과 다릅니다');
-      say('ok', s.test ? '시험 등록 완료' : '등록 완료', [`${s.date} ${s.version}`, `핫딜 ${s.deals}개, 이사 후보 ${s.homes}곳`, `${s.bytes.toLocaleString('ko-KR')}바이트`, `확인 코드 ${saved}`]);
-      $('json').value = '';
+      const saved = await fb.save(r.data), s = r.summary;
+      if (JSON.stringify(saved) !== JSON.stringify(r.data)) throw new Error('저장된 내용이 보낸 내용과 다릅니다');
+      say('ok', s.test ? '시험 등록 완료' : '등록 완료', [`${s.date} ${s.version}`, `핫딜 ${s.deals}개, 이사 후보 ${s.homes}곳`, `${s.bytes.toLocaleString('ko-KR')}바이트`, `확인 코드 ${got}`]);
+      $('sendForm').reset();
     } catch (err) { say('bad', '저장 실패', [why(err)]); }
     $('sendBtn').disabled = false; $('sendBtn').textContent = '검사하고 등록';
   };
