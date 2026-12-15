@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>보고서 등록</title>
+<style>
+:root{color-scheme:light;--bg:#dfeafa;--ink:#11143a;--mut:#535c80;--navy:#0f1238;--blue:#1f55d8}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Noto Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+header{background:var(--navy);color:#fff;padding:24px 16px 44px}header>*,main{max-width:720px;margin:auto}
+h1{font-size:28px;line-height:1.25;letter-spacing:-.02em;margin:0 auto;font-weight:600}header p{margin:6px auto 0;color:#cfd8fa}
+main{padding:0 16px 40px;margin-top:-24px}
+section{background:#fff;border-radius:24px;padding:20px;margin-bottom:12px}
+h2{font-size:19px;margin:0 0 12px;font-weight:600}
+label{display:block;font-weight:600;font-size:15px;margin:12px 0 6px}
+input,textarea{width:100%;font:inherit;color:inherit;border:1px solid #9fb0d4;border-radius:14px;padding:12px 14px;background:#f7faff}
+textarea{height:300px;font-size:14px;line-height:1.5;resize:vertical}
+button{font:inherit;font-weight:600;border:0;border-radius:99px;min-height:50px;padding:0 24px;background:var(--blue);color:#fff;margin-top:14px;cursor:pointer;transition:transform 160ms cubic-bezier(.23,1,.32,1)}
+button:active{transform:scale(.97)}button:disabled{background:#8c98ba;cursor:default}button.sub{background:#eef4fd;color:var(--ink);min-height:44px;margin:0}
+:focus-visible{outline:3px solid #6d9bff;outline-offset:2px}
+.who{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+#result:empty{display:none}#result{white-space:pre-line}
+#result.ok{background:#d3f1e4}#result.bad{background:#fde3e2}#result h2{margin-bottom:6px}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<header><h1>보고서 등록</h1><p>JSON을 붙여넣으면 검사한 뒤 저장합니다.</p></header>
+<main>
+<section id="result" role="status" aria-live="polite"></section>
+<section id="loginBox" hidden><h2>로그인</h2>
+ <form id="loginForm"><label for="email">아이디</label><input id="email" name="email" type="email" autocomplete="username" required>
+ <label for="password">비밀번호</label><input id="password" name="password" type="password" autocomplete="current-password" required>
+ <button id="loginBtn">로그인</button></form></section>
+<section id="sendBox" hidden><div class="who"><span id="who"></span><button class="sub" id="logout" type="button">로그아웃</button></div>
+ <form id="sendForm"><label for="json">보고서 JSON</label><textarea id="json" name="json" spellcheck="false" autocomplete="off" required></textarea>
+ <button id="sendBtn">검사하고 등록</button></form></section>
+</main>
+<script type="module">
+import { firebaseConfig } from './config.js';
+import { validate, checkCode } from './validate.js';
+const $ = id => document.getElementById(id);
+const say = (cls, title, lines = []) => {
+  const h = document.createElement('h2'); h.textContent = title;
+  $('result').className = cls; $('result').replaceChildren(h, document.createTextNode(lines.join('\n')));
+  $('result').scrollIntoView({ block: 'nearest' });
+};
+const why = e => ({
+  'auth/invalid-credential': '아이디나 비밀번호가 맞지 않습니다.',
+  'auth/invalid-email': '아이디는 이메일 모양이어야 합니다.',
+  'auth/too-many-requests': '로그인 실패가 많아 잠시 막혔습니다. 다시 시도하지 말고 기다리세요.',
+  'auth/network-request-failed': '네트워크 연결이 끊겼습니다.',
+  'permission-denied': '이 계정으로는 저장할 수 없거나, 허용된 날짜가 아닙니다.',
+  'unavailable': '서버에 연결하지 못했습니다.'
+}[e.code] || '알 수 없는 오류입니다.') + (e.code ? ` (${e.code})` : ` (${e.message})`);
+
+if (!firebaseConfig) say('bad', '아직 준비 중입니다', ['서버 연결 정보가 들어가지 않았습니다.']);
+else {
+  const fb = await import('./fb.js');
+  fb.start(firebaseConfig, user => {
+    $('loginBox').hidden = !!user; $('sendBox').hidden = !user;
+    $('who').textContent = user ? `${user}로 로그인됨` : '';
+  });
+  $('loginForm').onsubmit = async e => {
+    e.preventDefault(); $('loginBtn').disabled = true; $('result').replaceChildren();
+    try { await fb.login($('email').value.trim(), $('password').value); $('password').value = ''; }
+    catch (err) { say('bad', '로그인 실패', [why(err)]); }
+    $('loginBtn').disabled = false;
+  };
+  $('logout').onclick = () => { $('result').replaceChildren(); fb.logout(); };
+  $('sendForm').onsubmit = async e => {
+    e.preventDefault();
+    const r = validate($('json').value);
+    if (!r.ok) return say('bad', `등록하지 않았습니다. 고칠 곳 ${r.errors.length}개`, r.errors);
+    $('sendBtn').disabled = true; $('sendBtn').textContent = '저장 중';
+    try {
+      const sent = await checkCode(r.data), saved = await checkCode(await fb.save(r.data)), s = r.summary;
+      if (sent !== saved) throw new Error('저장된 내용이 보낸 내용과 다릅니다');
+      say('ok', s.test ? '시험 등록 완료' : '등록 완료', [`${s.date} ${s.version}`, `핫딜 ${s.deals}개, 이사 후보 ${s.homes}곳`, `${s.bytes.toLocaleString('ko-KR')}바이트`, `확인 코드 ${saved}`]);
+      $('json').value = '';
+    } catch (err) { say('bad', '저장 실패', [why(err)]); }
+    $('sendBtn').disabled = false; $('sendBtn').textContent = '검사하고 등록';
+  };
+}
+</script></body></html>
