@@ -1,0 +1,38 @@
+/* 뉴스·국제 화면. 사진은 언론사 주소에서 바로 불러오고 제목은 항상 사진 아래에 둔다 */
+.nw{background:#fff;color:var(--ink,#11143a);min-height:100vh;padding-bottom:calc(112px + env(safe-area-inset-bottom,0px))}
+.nw *{box-sizing:border-box}
+.nw .col{max-width:680px;margin:auto;padding:0 20px}
+.nw .hd{display:flex;justify-content:space-between;align-items:center;height:60px;font-weight:600;font-size:18px}
+.nw .hd span+span{font-size:15px;font-weight:500;color:#535c80}
+.nw a.it,.nw button.it{display:block;width:100%;text-align:left;color:inherit;text-decoration:none;background:none;border:0;padding:0;font:inherit;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform 180ms cubic-bezier(.23,1,.32,1)}
+.nw .it:active{transform:scale(.985)}
+.nw .ph{position:relative;display:block;overflow:hidden;background:#e9edf4;aspect-ratio:3/2;border-radius:20px}
+.nw .ph img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 260ms ease}
+.nw .ph.on img{opacity:1}
+.nw .cr{display:block;margin-top:7px;font-size:13px;color:#656d8c}
+.nw .tag{display:block;margin-top:16px;font-size:15px;font-weight:600;color:#1f55d8}
+.nw h2.t{margin:4px 0 0;white-space:pre-line;font-size:26px;font-weight:600;letter-spacing:-.035em;line-height:1.28;text-wrap:balance}
+.nw .ln{display:block;margin-top:8px;font-size:17px;line-height:1.55;color:#434a6c;text-wrap:balance}
+.nw .nlist{display:grid;gap:52px}
+.nw .lead .ph{border-radius:0;margin:0 -20px}.nw .lead .ph+.cr{margin-top:8px}
+.nw .lead h2.t{font-size:34px;line-height:1.2;letter-spacing:-.045em}
+.nw button.np:not(.lead){border-top:2px solid #11143a;padding-top:6px}
+.nw .np h2.t{font-size:32px;line-height:1.22;letter-spacing:-.045em}
+.nw .dates{margin-top:60px;border-top:2px solid #11143a;padding-top:20px}
+.nw h3{margin:0;font-size:21px;font-weight:600;letter-spacing:-.025em;line-height:1.35}
+.nw dl{margin:10px 0 0;display:grid;grid-template-columns:auto 1fr;gap:9px 18px;font-size:17px;line-height:1.5}
+.nw dt{font-weight:600}.nw dd{margin:0}
+/* 자세히 */
+.nw .bk{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 12px 0 0;font:inherit;font-weight:600;color:inherit;background:none;border:0;cursor:pointer}
+.nw .sum{margin:20px 0 0;font-size:19px;line-height:1.7;letter-spacing:-.01em;text-wrap:pretty}
+.nw .sec{margin-top:44px}.nw .sec p{margin:9px 0 0;font-size:17px;line-height:1.68;text-wrap:pretty}
+.nw details{border-top:1px solid #dfe3ee;background:none;border-radius:0;margin:0;padding:0}.nw details:last-of-type{border-bottom:1px solid #dfe3ee}
+.nw summary{list-style:none;display:grid;grid-template-columns:26px 1fr 20px;gap:8px;align-items:center;min-height:58px;font-size:18px;font-weight:600;cursor:pointer}
+.nw summary::-webkit-details-marker{display:none}.nw summary i{font-style:normal;color:#1f55d8}
+.nw summary svg{transition:transform 200ms cubic-bezier(.23,1,.32,1)}.nw details[open] summary svg{transform:rotate(180deg)}
+.nw .cmp{padding:0 0 20px 34px;font-size:17px;line-height:1.6}.nw .cmp b{display:block;font-size:14px;font-weight:600;color:#656d8c}.nw .cmp div+div{margin-top:13px}
+.nw .src a{display:flex;justify-content:space-between;align-items:center;gap:14px;min-height:66px;padding:10px 0;border-top:1px solid #dfe3ee;color:inherit;text-decoration:none}
+.nw .src a small{display:block;font-size:15px;color:#535c80;line-height:1.45}.nw .src b{font-weight:600;font-size:17px}
+.nw.in{animation:nwin 200ms cubic-bezier(.23,1,.32,1)}@keyframes nwin{from{opacity:0;transform:translateY(8px)}}
+@media (min-width:720px){.nw .lead .ph{margin:0;border-radius:20px}.nw .lead h2.t{font-size:42px}}
+@media (prefers-reduced-motion:reduce){.nw,.nw *{animation:none!important;transition:none!important}}
