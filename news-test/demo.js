@@ -3,7 +3,7 @@ const N1 = '더불어민주당', N2 = '대법원장', pt = (title, a, b) => ({ t
 export const day = '12월 16일 수요일';
 export const news = [
   { id: 'court', tag: '13일 뒤 첫 절차', title: '대법원장을\n왜 탄핵하려는 걸까', line: '민주당이 든 이유는 여섯 가지입니다. 대법원장은 모두 반박했습니다.',
-    photos: [{ url: 'https://cdn.newscj.com/news/photo/202612/3457682_3588599_4316.jpg', source: '천지일보', alt: '헌법재판소 건물' }, { url: 'https://img.tf.co.kr/article/home/2026/12/14/20263611179725457300.jpg', source: '더팩트', alt: '헌법재판소 정문' }],
+    photos: [{ url: 'https://img.segye.com/content/image/2026/12/14/20261214518595.jpg', source: '뉴시스 (세계일보)', alt: '헌법재판소 정문과 건물' }, { url: 'https://image.fnnews.com/resource/media/image/2026/12/15/202612150550411021_l.jpg', source: '뉴스1 (파이낸셜뉴스)', alt: '헌법재판소 현판' }],
     summary: '국회가 10일 조희대 대법원장 탄핵소추안을 찬성 169표로 통과시켰습니다. 대법원장은 바로 직무가 정지됐습니다. 헌법재판관 9명 중 6명 이상이 찬성하면 파면되고, 아니면 복귀합니다.',
     qa: [{ q: '이유 여섯 가지는 무엇인가요?', a: '하나씩 누르면 양쪽 말을 비교할 수 있습니다.', points: [
       pt('12·3 비상계엄 때 대응', '계엄 당시 사법부를 지키는 조치를 하지 않았다.', '회의에서 위헌이라고 지적했고, 계엄사 요청에 응하지 말라고 지시했다.'),
@@ -17,7 +17,7 @@ export const news = [
     dates: [{ day: '21일', text: '대법원장 측 답변서 제출 기한' }, { day: '29일', text: '첫 변론준비기일, 오후 3시' }],
     links: [{ source: '쿠키뉴스', why: '앞으로의 일정이 잘 정리된 기사', url: 'https://www.kukinews.com/article/view/kuk202612150222' }, { source: '미디어오늘', why: '탄핵 사유와 신문별 평가', url: 'https://www.mediatoday.co.kr/news/articleView.html?idxno=339018' }, { source: '펜앤마이크', why: '대법원장 반박문 전문', url: 'https://www.pennmike.com/news/articleView.html?idxno=134059' }] },
   { id: 'land', tag: '15일 뒤 규제 만료', title: '토지거래허가 12곳,\n1년 더 묶일 듯', line: '서울 전역과 경기 12곳이 대상입니다. 아직 확정은 아닙니다.',
-    photos: [{ url: 'https://image.fnnews.com/resource/media/image/2026/11/15/202611150902188007_l.jpg', source: '파이낸셜뉴스·뉴시스', alt: '아파트 단지 전경' }, { url: 'https://www.kukinews.com/data/kuk/image/2026/12/14/kuk20261214000212.jpg', source: '쿠키뉴스·연합뉴스', alt: '서울 남산에서 본 아파트 단지' }],
+    photos: [{ url: 'https://www.kukinews.com/data/kuk/image/2026/12/14/kuk20261214000212.jpg', source: '연합뉴스 (쿠키뉴스)', alt: '서울 남산에서 본 아파트 단지' }, { url: 'https://image.fnnews.com/resource/media/image/2026/11/15/202611150902188007_l.jpg', source: '뉴시스 (파이낸셜뉴스)', alt: '아파트 단지 전경' }],
     summary: '이 구역에서는 아파트를 살 때 허가를 받고 2년간 직접 살아야 합니다. 31일에 끝나는 규제인데, 국토교통부가 1년쯤 늘리는 방안을 유력하게 보고 있습니다.',
     qa: [{ q: '경기 12곳은 어디인가요?', a: '과천, 광명, 의왕, 하남, 성남 분당·수정·중원, 수원 영통·장안·팔달, 안양 동안, 용인 수지입니다.' }, { q: '왜 묶었나요?', a: '작년 가을 서울 한강 주변을 중심으로 집값이 가파르게 올랐습니다. 전세를 끼고 집을 사 두는 거래를 막으려는 규제입니다.' }, { q: '풀자는 쪽은 뭐라고 하나요?', a: '전세를 낀 매매가 막혀 전월세 매물이 줄었다고 합니다. 최근 1년간 서울의 새 전세 보증금은 평균 8.9% 올랐습니다.' }],
     unknown: '심의 날짜와 최종 범위가 공개되지 않았습니다. 일부 지역만 빼거나 더할 가능성도 남아 있습니다.',
@@ -30,7 +30,7 @@ export const news = [
     links: [{ source: '더팩트', why: '여야와 혁신당 반응', url: 'https://news.tf.co.kr/read/ptoday/2400981.htm' }, { source: '서울경제', why: '여당 안의 우려까지 다룬 기사', url: 'https://www.sedaily.com/article/20127042' }] }];
 export const world = [
   { id: 'uskorea', tag: '3일 뒤, 19일 오전 6시', title: '한·미 정상은\n왜 따로 만날까', line: '트럼프 대통령이 초청했습니다. 장소는 마러라고 리조트입니다.',
-    photos: [{ url: 'https://image.edaily.co.kr/images/photo/files/NP/S/2026/12/PS26121601001897200199312.jpg', source: '이데일리·AP', alt: '마러라고 리조트 전경' }],
+    photos: [{ url: 'https://image.edaily.co.kr/images/photo/files/NP/S/2026/12/PS26121601001897200199312.jpg', source: 'AP (이데일리)', alt: '마러라고 리조트 전경' }],
     summary: 'G20과는 별도로 열리는 회담입니다. 이재명 대통령은 페루를 방문한 뒤 미국으로 돌아갑니다. 시각은 한국시간이고 아직 잠정입니다.',
     qa: [{ q: '무슨 이야기를 하나요?', a: '안보에서는 핵추진잠수함, 우라늄 농축과 재처리, 전시작전권 전환이 꼽힙니다. 경제에서는 관세, 반도체, 한국의 미국 투자 약속입니다.' }, { q: '왜 지금인가요?', a: '두 나라가 이미 합의한 안보 후속 논의가 밀려 있습니다. 7월에 하려던 회의도 약 5개월째 열리지 않았습니다.' }],
     unknown: '공동 발표가 나올지는 알려지지 않았습니다.', dates: [{ day: '19일', text: '한·미 정상회담, 오전 6시' }],
