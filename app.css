@@ -116,3 +116,4 @@ a.wk{text-decoration:none;transition:transform 160ms var(--out)}a.wk:active{tran
 #toast{position:fixed;z-index:60;left:50%;bottom:calc(100px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);opacity:0;pointer-events:none;background:var(--ink);color:#fff;border-radius:99px;padding:10px 18px;font-size:15px;transition:transform 200ms var(--out),opacity 200ms ease;max-width:calc(100% - 32px)}#toast.on{opacity:1;transform:translate(-50%,0)}
 .deal[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+a.lnk{display:inline-flex;align-items:center;text-decoration:none}

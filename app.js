@@ -2,9 +2,9 @@ import { firebaseConfig } from './config.js';
 import * as fb from './fb.js';
 import * as C from './calc.js';
 
-const APP = '1.0.0', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
+const APP = '1.0.1', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
 const $ = s => document.querySelector(s), { esc, money, md, eok } = C;
-let R = [], at = 0, F = '전체', homeId = null, month = null, cur = 'today', loadedAt = 0, installer = null;
+let R = [], at = 0, F = '전체', homeId = null, month = null, cur = 'today', loadedAt = 0, app = matchMedia('(display-mode: standalone)').matches;
 const rep = () => R[at], latest = () => at === 0;
 const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }, set(v) { try { localStorage.setItem(KEY, JSON.stringify(v.slice(0, 45))); } catch {} }, clear() { try { localStorage.removeItem(KEY); } catch {} } };
 const toast = t => { $('#toast').textContent = t; $('#toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('#toast').classList.remove('on'), 2600); };
@@ -72,7 +72,7 @@ function drawBox() {
   $('#boxBody').innerHTML = `<div class="rg"><div class="card"><div class="calh"><h2>${y}년 ${m}월</h2><div><button data-mon="-1" aria-label="이전 달"${first && month <= first.slice(0, 7) || !first ? ' disabled' : ''}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="m12 4-6 6 6 6"/></svg></button><button data-mon="1" aria-label="다음 달"${month >= today.slice(0, 7) ? ' disabled' : ''}><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2"><path d="m8 4 6 6-6 6"/></svg></button></div></div><div class="cal">${[...'일월화수목금토'].map(x => `<small>${x}</small>`).join('')}${'<span></span>'.repeat(lead)}${cells}</div><div class="key"><span><i style="background:var(--blue)"></i>받은 보고서</span><span><i style="background:var(--navy);width:7px;height:7px"></i>주간·월간 보고</span><span style="color:var(--red)">빨간 날짜는 미도착</span></div></div>
   <div class="rg" style="grid-template-columns:minmax(0,1fr);align-content:start"><a class="card wk" href="${ARCHIVE}" target="_blank" rel="noopener"><svg viewBox="0 0 200 150" fill="none" stroke="#7fa4ff" stroke-width="9" stroke-linecap="round" aria-hidden="true"><path d="M22 122V96M54 122V74M86 122V88M118 122V50M150 122V62M182 122V28" opacity=".55"/></svg><h2>주간·월간 리포트 모아보기</h2><p class="mut">Claude에서 열립니다. 주간은 일요일 20:30, 월간은 매월 말일에 추가됩니다.</p></a>
   <div class="list">${R.slice(0, 10).map((r, i) => `<button class="card" data-at="${i}"><span><h3>${C.longDay(r.reportDate)}</h3><span class="mut">${esc(r.version)} · ${esc(r.headline)}</span></span>${i === 0 ? '<span class="b">최신</span>' : r.status === 'no_change' ? '<span class="b n">변화 없음</span>' : ''}</button>`).join('')}</div></div></div>
-  <div class="foot">${installer ? '<button class="chip" data-install>앱으로 설치</button>' : ''}<button class="chip" data-logout>로그아웃</button></div><p class="mut" style="text-align:center;margin-top:12px">앱 버전 ${APP}</p>`;
+  <div class="foot">${app ? '' : '<a class="chip lnk" href="install.html">앱으로 설치</a>'}<button class="chip" data-logout>로그아웃</button></div><p class="mut" style="text-align:center;margin-top:12px">앱 버전 ${APP}</p>`;
 }
 const draw = () => { drawToday(); drawDeals(); drawHomes(); drawRules(); drawBox(); };
 
@@ -105,7 +105,6 @@ document.addEventListener('click', async e => {
   if (s.d) return openDeal(s.d);
   if (s.f) { F = s.f; document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); document.querySelectorAll('.deal').forEach(c => c.hidden = !(F === '전체' || c.dataset.c === F || c.dataset.v === F)); }
   if (s.mon) { const [y, m] = month.split('-').map(Number); month = new Date(Date.UTC(y, m - 1 + +s.mon, 1)).toISOString().slice(0, 7); drawBox(); }
-  if (s.install !== undefined) { installer.prompt(); await installer.userChoice; installer = null; drawBox(); }
   if (s.logout !== undefined) { store.clear(); R = []; at = 0; await fb.logout(); }
   if (b.id === 'refresh') load(true);
 });
@@ -136,8 +135,6 @@ $('#login form').onsubmit = async e => {
 };
 fb.start(firebaseConfig, user => { gate(!!user); if (!user) return; R = store.get(); at = 0; draw(); route(true); hero(); load(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#main').hidden && Date.now() - loadedAt > 3e5) load(); });
-addEventListener('beforeinstallprompt', e => { e.preventDefault(); installer = e; if (!$('#main').hidden) drawBox(); });
-addEventListener('appinstalled', () => { installer = null; if (!$('#main').hidden) drawBox(); });
 window.heroOn = () => cur === 'today' && !document.hidden && !$('#dlg').open && scrollY < 560 && !$('#main').hidden;
 let heroed = false; const hero = () => { if (heroed) return; heroed = true; const s = document.createElement('script'); s.src = 'hero.js'; document.body.append(s); };
 if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js');
