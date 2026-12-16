@@ -5,6 +5,7 @@
   "ignore": [
    "firebase.json",
    "**/.*",
+   "**/.*/**",
    "README.md",
    "format.md",
    "submit.html",
