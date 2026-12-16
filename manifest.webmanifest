@@ -1,1 +1,31 @@
-{"id":"/muse-report/","name":"Muse 보고서","short_name":"Muse 보고서","description":"매일 아침 핫딜과 이사 보고서","lang":"ko","start_url":"/muse-report/","scope":"/muse-report/","display":"standalone","background_color":"#0f1238","theme_color":"#0f1238","icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},{"src":"icons/maskable-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
+{
+ "name": "Muse 보고서",
+ "short_name": "Muse 보고서",
+ "description": "매일 아침 핫딜과 이사 보고서",
+ "lang": "ko",
+ "start_url": "./",
+ "scope": "./",
+ "display": "standalone",
+ "background_color": "#0f1238",
+ "theme_color": "#0f1238",
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "any"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}

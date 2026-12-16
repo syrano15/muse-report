@@ -1,0 +1,28 @@
+{
+ "hosting": {
+  "site": "muse-report",
+  "public": ".",
+  "ignore": [
+   "firebase.json",
+   "**/.*",
+   "README.md",
+   "format.md",
+   "submit.html"
+  ],
+  "headers": [
+   {
+    "source": "**",
+    "headers": [
+     {
+      "key": "Cache-Control",
+      "value": "no-cache"
+     },
+     {
+      "key": "X-Content-Type-Options",
+      "value": "nosniff"
+     }
+    ]
+   }
+  ]
+ }
+}
