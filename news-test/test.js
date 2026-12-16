@@ -1,5 +1,5 @@
-import { list, detail } from '../news.js';
-import * as D from './demo.js';
+import { list, detail } from '../news.js?v=2';
+import * as D from './demo.js?v=2';
 const v = document.getElementById('v'), nav = document.getElementById('nav'), T = { news: ['뉴스', D.news, D.newsDates], world: ['국제', D.world, D.worldDates] };
 const I = { mine: '<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', news: '<path d="M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v9a2 2 0 0 1-2 2M8 9h5M8 13h5"/>', world: '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>' };
 nav.innerHTML = [['mine', '내 보고서'], ['news', '뉴스'], ['world', '국제']].map(([k, t]) => `<button data-tab="${k}"><svg viewBox="0 0 24 24">${I[k]}</svg>${t}</button>`).join('');
