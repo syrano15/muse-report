@@ -36,3 +36,14 @@
 .nw.in{animation:nwin 200ms cubic-bezier(.23,1,.32,1)}@keyframes nwin{from{opacity:0;transform:translateY(8px)}}
 @media (min-width:720px){.nw .lead .ph{margin:0;border-radius:20px}.nw .lead h2.t{font-size:42px}}
 @media (prefers-reduced-motion:reduce){.nw,.nw *{animation:none!important;transition:none!important}}
+.nw .tag i{font-style:normal;margin-left:8px;border-radius:99px;padding:3px 10px;font-size:13px;background:#d3f1e4;color:#0a7350}
+.nw .my{background:#eef4fd;border-radius:20px;padding:20px;margin-top:28px}
+/* 앱 안에서 */
+.view.flat{padding:0}
+nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav::before{width:calc((100% - 12px)/3)}
+.sub{display:flex;gap:2px;margin:0 -10px;pointer-events:auto}.sub button{flex:0 0 auto;min-height:44px;padding:0 10px;font-size:16px;font-weight:500;color:#b9c6f2}
+.sub button[aria-current]{color:#fff;font-weight:600}.sub button[aria-current] span{box-shadow:0 3px 0 #fff;padding-bottom:3px}
+.bar{padding-top:10px}.bar h1{margin-top:12px}
+.hero .top{padding-top:10px}.hero .top .sub span{font-size:16px;color:inherit}
+.hero::before{content:"";position:absolute;z-index:1;inset:0 0 auto;height:104px;background:linear-gradient(#0f1238 50%,#0f123800);pointer-events:none}
+.rel{display:flex;justify-content:space-between;align-items:center;gap:14px;width:100%;text-align:left}

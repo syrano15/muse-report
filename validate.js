@@ -121,6 +121,28 @@ export function validate(text, today = kstToday()) {
     maybe(o, 'note', v => typeof v === 'string', '글자여야 합니다.', at);
     if (o.itemId != null && !ids.has(o.itemId)) bad(at + 'itemId', `${o.itemId}가 deals에 없습니다.`);
   });
+  // 뉴스는 없어도 된다. 있으면 처음 보는 사람이 물을 질문과 서로 다른 언론사 2곳이 있어야 한다.
+  maybe(d, 'news', Array.isArray, '목록이어야 합니다.');
+  if (list('news').length > 8) bad('news', '8개까지만 넣습니다.');
+  const nid = new Map(), https = v => isUrl(v) && v.startsWith('https:'), short = n => v => isStr(v) && v.length <= n;
+  each('news', 'title', (o, at) => {
+    uid(o, at, nid);
+    need(o, 'section', v => v === '국내' || v === '국제', '국내 또는 국제여야 합니다.', at);
+    need(o, 'tag', short(20), '20자 이하로 적어야 합니다.', at);
+    need(o, 'title', v => short(40)(v) && v.split('\n').length <= 2, '40자 이하, 두 줄 이하로 적어야 합니다.', at);
+    need(o, 'line', short(80), '80자 이하로 적어야 합니다.', at);
+    need(o, 'summary', short(400), '400자 이하로 적어야 합니다.', at);
+    for (const k of ['unknown', 'mine']) maybe(o, k, v => typeof v === 'string', '글자여야 합니다.', at);
+    for (const k of ['photos', 'qa', 'dates', 'links']) need(o, k, Array.isArray, '[ ] 목록이어야 합니다. 없으면 []로 적습니다.', at);
+    const sub = (k, fn) => (Array.isArray(o[k]) ? o[k] : []).forEach((x, i) => isObj(x) ? fn(x, `${at}${k}[${i}] `) : bad(`${at}${k}[${i}]`, '{ } 객체여야 합니다.'));
+    sub('photos', (x, p) => { need(x, 'url', https, 'https로 시작하는 사진 파일 주소여야 합니다.', p); need(x, 'source', isStr, '사진 출처가 비어 있습니다.', p); need(x, 'alt', isStr, '사진 설명이 비어 있습니다.', p); });
+    if (Array.isArray(o.qa) && !o.qa.length) bad(at + 'qa', '처음 보는 사람이 물을 질문과 답이 하나 이상 있어야 합니다.');
+    sub('qa', (x, p) => { for (const k of ['q', 'a']) need(x, k, isStr, '비어 있습니다.', p); maybe(x, 'points', Array.isArray, '목록이어야 합니다.', p);
+      (Array.isArray(x.points) ? x.points : []).forEach((y, i) => { if (!isObj(y) || !isStr(y.title) || !Array.isArray(y.sides) || y.sides.length < 2 || !y.sides.every(z => isObj(z) && isStr(z.who) && isStr(z.say))) bad(`${p}points[${i}]`, 'title과 sides가 있어야 하고, sides에는 who와 say를 두 쪽 이상 적어야 합니다.'); }); });
+    sub('dates', (x, p) => { need(x, 'at', isDay, '2026-12-29 같은 날짜여야 합니다.', p); need(x, 'text', isStr, '비어 있습니다.', p); });
+    sub('links', (x, p) => { for (const k of ['source', 'why']) need(x, k, isStr, '비어 있습니다.', p); need(x, 'url', https, 'https로 시작하는 기사 주소여야 합니다.', p); });
+    if (Array.isArray(o.links) && new Set(o.links.filter(isObj).map(x => x.source)).size < 2) bad(at + 'links', '서로 다른 언론사 기사가 2개 이상 있어야 합니다.');
+  });
   if (!isObj(d.criteria)) bad('criteria', '{ } 객체여야 합니다.');
   else for (const k of ['prefer', 'exclude', 'owned']) need(d.criteria, k, strings, '글자 목록이어야 합니다.', 'criteria.');
 
@@ -128,7 +150,7 @@ export function validate(text, today = kstToday()) {
   if (size > 400000) bad('전체 크기', `${size}바이트입니다. 400,000바이트보다 작아야 합니다. 이미지를 넣지 않았는지 확인하세요.`);
   return {
     ok: errors.length === 0, errors, data: d,
-    summary: { date: d.reportDate, version: d.version, test: d.test === true, deals: list('deals').length, homes: list('homes').length, bytes: size }
+    summary: { date: d.reportDate, version: d.version, test: d.test === true, deals: list('deals').length, homes: list('homes').length, news: list('news').length, bytes: size }
   };
 }
 

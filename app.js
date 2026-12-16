@@ -1,8 +1,9 @@
 import { firebaseConfig } from './config.js';
 import * as fb from './fb.js';
 import * as C from './calc.js';
+import * as News from './news.js';
 
-const APP = '1.0.1', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
+const APP = '1.1.0', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
 const $ = s => document.querySelector(s), { esc, money, md, eok } = C;
 let R = [], at = 0, F = '전체', homeId = null, month = null, cur = 'today', loadedAt = 0, app = matchMedia('(display-mode: standalone)').matches;
 const rep = () => R[at], latest = () => at === 0;
@@ -50,7 +51,7 @@ function drawHomes() {
   if (!H.length) { $('#homesBody').innerHTML = '<div class="card empty"><p class="mut">이사 후보가 없습니다.</p></div>'; return; }
   if (!H.some(h => h.id === homeId)) homeId = H[H.length - 1].id;
   const { base, top } = C.scale(H);
-  $('#homesBody').innerHTML = `<div class="card"><h2>후보 ${H.length}곳 실거래 비교</h2><p class="mut">막대를 누르면 아래 내용이 바뀝니다.</p><div class="cols" style="--n:${H.length}">${H.map((h, i) => `<button data-h="${esc(h.id)}" aria-pressed="${h.id === homeId}"><b>${h.salePrice ? eok(h.salePrice) : '?'}</b><i class="${h.salePrice ? '' : 'q'}" style="height:${h.salePrice ? Math.max(8, (h.salePrice - base) / (top - base) * 140) : 40}px;animation-delay:${i * 45}ms"></i><span>${C.shortName(h).map(esc).join('<br>')}</span></button>`).join('')}</div><p class="mut" style="margin-top:10px">단위 억 원. 막대는 ${eok(base).replace(/\.?0+$/, '')}억 원부터 그렸습니다.${H.some(h => !h.salePrice) ? ' 물음표는 가격 미확인입니다.' : ''}</p></div><div id="home" class="homegrid" style="grid-template-columns:minmax(0,1fr)"></div>`;
+  $('#homesBody').innerHTML = `<div class="card"><h2>후보 ${H.length}곳 실거래 비교</h2><p class="mut">막대를 누르면 아래 내용이 바뀝니다.</p><div class="cols" style="--n:${H.length}">${H.map((h, i) => `<button data-h="${esc(h.id)}" aria-pressed="${h.id === homeId}"><b>${h.salePrice ? eok(h.salePrice) : '?'}</b><i class="${h.salePrice ? '' : 'q'}" style="height:${h.salePrice ? Math.max(8, (h.salePrice - base) / (top - base) * 140) : 40}px;animation-delay:${i * 45}ms"></i><span>${C.shortName(h).map(esc).join('<br>')}</span></button>`).join('')}</div><p class="mut" style="margin-top:10px">단위 억 원. 막대는 ${eok(base).replace(/\.?0+$/, '')}억 원부터 그렸습니다.${H.some(h => !h.salePrice) ? ' 물음표는 가격 미확인입니다.' : ''}</p></div><div id="home" class="homegrid" style="grid-template-columns:minmax(0,1fr)"></div>${(r.news || []).filter(n => n.mine).map(n => `<button class="card rel" data-news="${esc(n.id)}" data-sec="${n.section === '국제' ? 'world' : 'news'}"><span><span class="b g">관련 뉴스</span><h3 style="margin-top:8px">${esc(n.title)}</h3><span class="mut">${esc(n.mine)}</span></span></button>`).join('')}`;
   drawHome();
 }
 function drawHome() {
@@ -74,7 +75,7 @@ function drawBox() {
   <div class="list">${R.slice(0, 10).map((r, i) => `<button class="card" data-at="${i}"><span><h3>${C.longDay(r.reportDate)}</h3><span class="mut">${esc(r.version)} · ${esc(r.headline)}</span></span>${i === 0 ? '<span class="b">최신</span>' : r.status === 'no_change' ? '<span class="b n">변화 없음</span>' : ''}</button>`).join('')}</div></div></div>
   <div class="foot">${app ? '' : '<a class="chip lnk" href="install.html">앱으로 설치</a>'}<button class="chip" data-logout>로그아웃</button></div><p class="mut" style="text-align:center;margin-top:12px">앱 버전 ${APP}</p>`;
 }
-const draw = () => { drawToday(); drawDeals(); drawHomes(); drawRules(); drawBox(); };
+const draw = () => { drawToday(); drawDeals(); drawHomes(); drawRules(); drawBox(); drawNews(); };
 
 function openDeal(id) {
   const r = rep(), d = C.byId(r).get(id); if (!d) return;
@@ -90,13 +91,25 @@ function openDeal(id) {
 
 /* ---------- 이동 ---------- */
 const N = [['today', '오늘', '<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'], ['deals', '핫딜', '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.4"/>'], ['homes', '이사', '<path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/>'], ['rules', '기준', '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'], ['box', '보고함', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>']];
-$('#nav').innerHTML = N.map(n => `<button data-go="${n[0]}"><svg viewBox="0 0 24 24">${n[2]}</svg>${n[1]}</button>`).join('');
-function show(id, first) { cur = id; N.forEach((n, i) => { const v = document.getElementById(n[0]), on = n[0] === id; v.hidden = !on; v.classList.toggle('in', on && !first); const b = $('#nav').children[i]; on ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); if (on) $('#nav').style.setProperty('--i', i); }); scrollTo(0, 0); }
-const route = first => { const h = location.hash.slice(1); show(N.some(n => n[0] === h) ? h : 'today', first); };
-const go = id => location.hash.slice(1) === id ? show(id) : location.hash = id;
+const MINE = N.map(n => n[0]), SEC = { news: ['뉴스', '국내'], world: ['국제', '국제'] }, VIEWS = [...MINE, 'news', 'world'], pos = {};
+const TABS = [['today', '내 보고서', N[0][2]], ['news', '뉴스', '<path d="M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v9a2 2 0 0 1-2 2M8 9h5M8 13h5"/>'], ['world', '국제', '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>']];
+$('#nav').innerHTML = TABS.map(n => `<button data-go="${n[0]}"><svg viewBox="0 0 24 24">${n[2]}</svg>${n[1]}</button>`).join('');
+document.querySelectorAll('.sub').forEach(x => x.innerHTML = N.map(n => `<button data-go="${n[0]}"${n[0] === x.closest('.view').id ? ' aria-current="page"' : ''}><span>${n[1]}</span></button>`).join(''));
+let openId = null;
+function drawNews() {
+  for (const k of ['news', 'world']) {
+    const r = rep(), box = document.getElementById(k).firstElementChild, all = r?.news, items = (all || []).filter(n => n.section === SEC[k][1]), n = k === cur && openId && items.find(x => x.id === openId);
+    n ? News.detail(box, n, SEC[k][0]) : News.list(box, { title: SEC[k][0], day: C.longDay(r?.reportDate || C.kst(new Date())), items, empty: all ? '' : '아직 받은 뉴스가 없습니다. Muse가 뉴스를 보내면 여기에 나옵니다.' });
+  }
+}
+function show(id, first) { cur = id; VIEWS.forEach(n => { const v = document.getElementById(n), on = n === id; v.hidden = !on; v.classList.toggle('in', on && !first && !SEC[n]); });
+  const i = Math.max(0, TABS.findIndex(t => t[0] === id)); TABS.forEach((t, j) => { const b = $('#nav').children[j]; i === j ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }); $('#nav').style.setProperty('--i', i); scrollTo(0, 0); }
+const route = first => { const [h, sub] = location.hash.slice(1).split('/'), id = VIEWS.includes(h) ? h : 'today'; openId = SEC[id] && sub ? decodeURIComponent(sub) : null; show(id, first); if (SEC[id]) { drawNews(); scrollTo(0, openId ? 0 : pos[id] || 0); } };
+const go = id => { pos[id] = 0; location.hash.slice(1) === id ? route() : location.hash = id; };
 addEventListener('hashchange', () => { if ($('#dlg').open) $('#dlg').close(); route(); });
 document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (e.target === $('#dlg') || b?.classList.contains('x')) return $('#dlg').close(); if (!b) return; const s = b.dataset;
+  if (s.news) { if (SEC[cur]) pos[cur] = scrollY; return location.hash = (s.sec || cur) + '/' + s.news; } if (s.back !== undefined) return location.hash = cur;
   if (s.more !== undefined) return b.parentNode.classList.add('all');
   if (s.f0) { F = s.f0; drawDeals(); }
   if (s.h) { homeId = s.h; s.go ? drawHomes() : drawHome(); }
@@ -109,7 +122,7 @@ document.addEventListener('click', async e => {
   if (b.id === 'refresh') load(true);
 });
 // 판매처가 이미지를 막으면 빈 그림 대신 안내를 보여준다
-document.addEventListener('error', e => { const t = e.target; if (t.tagName !== 'IMG') return; if (t.parentNode.classList.contains('dimg')) { t.parentNode.style.cssText = 'height:72px;background:none'; return t.remove(); } const s = document.createElement('span'); s.className = t.className + ' noimg'; s.innerHTML = '이미지<br>없음'; t.replaceWith(s); }, true);
+document.addEventListener('error', e => { const t = e.target; if (t.tagName !== 'IMG' || t.closest('.nw')) return; if (t.parentNode.classList.contains('dimg')) { t.parentNode.style.cssText = 'height:72px;background:none'; return t.remove(); } const s = document.createElement('span'); s.className = t.className + ' noimg'; s.innerHTML = '이미지<br>없음'; t.replaceWith(s); }, true);
 
 /* ---------- 불러오기 ---------- */
 async function load(manual) {

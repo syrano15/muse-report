@@ -13,12 +13,13 @@ export function photo(n) {
     for (const p of n.photos || []) { const u = web(p.url); if (u && await open(u) >= MIN) return { ...p, url: u }; }
     return null;
   })());
-  return seen.get(n.id);
+  const p = seen.get(n.id); p.then(v => v || seen.delete(n.id)); return p; // 실패는 기억하지 않아 다음에 다시 시도한다
 }
 const R = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1f55d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
 const fig = n => (n.photos || []).length ? `<span class="ph" data-ph="${esc(n.id)}"></span><span class="cr" data-cr="${esc(n.id)}">&nbsp;</span>` : '';
-const card = (n, i) => `<button class="it${i ? '' : ' lead'}${(n.photos || []).length ? '' : ' np'}" data-news="${esc(n.id)}">${fig(n)}<span class="tag">${esc(n.tag)}</span><h2 class="t">${esc(n.title)}</h2><span class="ln">${esc(n.line)}</span></button>`;
-const dates = d => d?.length ? `<dl>${d.map(x => `<dt>${esc(x.day)}</dt><dd>${esc(x.text)}</dd>`).join('')}</dl>` : '';
+const card = (n, i) => `<button class="it${i ? '' : ' lead'}${(n.photos || []).length ? '' : ' np'}" data-news="${esc(n.id)}">${fig(n)}<span class="tag">${esc(n.tag)}${n.mine ? '<i>내 이사와 관련</i>' : ''}</span><h2 class="t">${esc(n.title)}</h2><span class="ln">${esc(n.line)}</span></button>`;
+const dayText = at => { const [y, m, d] = at.split('-').map(Number), now = new Date(Date.now() + 9 * 36e5); return (m === now.getUTCMonth() + 1 && y === now.getUTCFullYear() ? '' : m + '월 ') + d + '일'; };
+const dates = d => d?.length ? `<dl>${d.map(x => `<dt>${esc(dayText(x.at))}</dt><dd>${esc(x.text)}</dd>`).join('')}</dl>` : '';
 
 async function fill(box, items) {
   await Promise.all(items.map(async n => {
@@ -30,14 +31,16 @@ async function fill(box, items) {
     cr.textContent = '사진 ' + p.source; requestAnimationFrame(() => at.classList.add('on'));
   }));
 }
-export function list(box, { title, day, items, upcoming }) {
+export const upcoming = items => items.flatMap(n => n.dates || []).sort((a, b) => a.at.localeCompare(b.at));
+export function list(box, { title, day, items, empty }) {
+  const up = upcoming(items);
   box.className = 'nw in';
-  box.innerHTML = `<div class="col"><div class="hd"><span>${esc(title)}</span><span>${esc(day)}</span></div>${items.length ? `<div class="nlist">${items.map(card).join('')}</div>` : '<p class="sum">오늘은 새로 나온 소식이 없습니다.</p>'}${upcoming?.length ? `<section class="dates"><h3>앞으로 볼 날짜</h3>${dates(upcoming)}</section>` : ''}</div>`;
+  box.innerHTML = `<div class="col"><div class="hd"><span>${esc(title)}</span><span>${esc(day)}</span></div>${items.length ? `<div class="nlist">${items.map(card).join('')}</div>` : `<p class="sum">${esc(empty || '오늘은 새로 나온 소식이 없습니다.')}</p>`}${up.length ? `<section class="dates"><h3>앞으로 볼 날짜</h3>${dates(up)}</section>` : ''}</div>`;
   return fill(box, items);
 }
 export function detail(box, n, back) {
   box.className = 'nw in';
-  box.innerHTML = `<div class="col"><div class="hd"><button class="bk" data-back>${R.replace('#1f55d8', 'currentColor')}<path d="m12 4-6 6 6 6"/></svg>${esc(back)}</button></div><article class="lead">${fig(n)}<span class="tag">${esc(n.tag)}</span><h2 class="t">${esc(n.title)}</h2><p class="sum">${esc(n.summary)}</p>
+  box.innerHTML = `<div class="col"><div class="hd"><button class="bk" data-back>${R.replace('#1f55d8', 'currentColor')}<path d="m12 4-6 6 6 6"/></svg>${esc(back)}</button></div><article class="lead">${fig(n)}<span class="tag">${esc(n.tag)}</span><h2 class="t">${esc(n.title)}</h2><p class="sum">${esc(n.summary)}</p>${n.mine ? `<section class="sec my"><h3>내 이사에는</h3><p>${esc(n.mine)}</p></section>` : ''}
   ${(n.qa || []).map(q => `<section class="sec"><h3>${esc(q.q)}</h3><p>${esc(q.a)}</p>${q.points?.length ? `<div style="margin-top:16px">${q.points.map((p, i) => `<details${i ? '' : ' open'}><summary><i>${i + 1}</i>${esc(p.title)}${R}<path d="m5 8 5 5 5-5"/></svg></summary><div class="cmp">${p.sides.map(s => `<div><b>${esc(s.who)}</b>${esc(s.say)}</div>`).join('')}</div></details>`).join('')}</div>` : ''}</section>`).join('')}
   ${n.unknown ? `<section class="sec"><h3>아직 모르는 것</h3><p>${esc(n.unknown)}</p></section>` : ''}
   ${n.dates?.length ? `<section class="sec"><h3>앞으로 볼 날짜</h3>${dates(n.dates)}</section>` : ''}
