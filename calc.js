@@ -1,5 +1,10 @@
 // 화면에 쓰는 계산. 브라우저와 테스트가 같이 쓴다.
 export const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+// 상품 사진 후보. 스팀 게임은 세로 표지를 먼저 쓰고, 안 열리면 다음 후보로 넘어간다
+export const pics = d => {
+  const id = [d.url, d.imageUrl, ...(d.images || [])].map(u => /^https?:\/\/(?:store\.steampowered\.com\/app|[\w.-]*steam(?:static|cdn[\w-]*\.akamaihd)\.[a-z]+\/(?:[\w-]+\/)*apps)\/(\d+)/.exec(u || '')?.[1]).find(Boolean);
+  return [...new Set([id && `https://cdn.cloudflare.steamstatic.com/steam/apps/${id}/library_600x900.jpg`, d.imageUrl, ...(d.images || [])].map(u => u && safeUrl(u, true)).filter(Boolean))];
+};
 export const safeUrl = (u, img) => { try { const x = new URL(u); if (x.protocol === 'http:' && img) x.protocol = 'https:'; return /^https?:$/.test(x.protocol) ? x.href : null; } catch { return null; } };
 export const money = (n, c = 'KRW') => n == null ? '미확인' : c === 'USD' ? '$' + n.toLocaleString('en-US') : n.toLocaleString('ko-KR') + '원';
 export const eok = n => (n / 1e8).toFixed(2);

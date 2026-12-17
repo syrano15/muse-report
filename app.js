@@ -1,9 +1,9 @@
 import { firebaseConfig } from './config.js';
 import * as fb from './fb.js';
-import * as C from './calc.js';
+import * as C from './calc.js?v=111';
 import * as News from './news.js';
 
-const APP = '1.1.0', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
+const APP = '1.1.1', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
 const $ = s => document.querySelector(s), { esc, money, md, eok } = C;
 let R = [], at = 0, F = '전체', homeId = null, month = null, cur = 'today', loadedAt = 0, app = matchMedia('(display-mode: standalone)').matches;
 const rep = () => R[at], latest = () => at === 0;
@@ -11,7 +11,7 @@ const store = { get() { try { return JSON.parse(localStorage.getItem(KEY)) || []
 const toast = t => { $('#toast').textContent = t; $('#toast').classList.add('on'); clearTimeout(toast.t); toast.t = setTimeout(() => $('#toast').classList.remove('on'), 2600); };
 
 /* ---------- 조각 ---------- */
-const pic = (d, cls = '') => { const u = C.safeUrl(d.imageUrl, true); return u ? `<img class="${cls}" src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="${cls} noimg">이미지<br>없음</span>`; };
+const pic = (d, cls = '') => { const [u, ...rest] = C.pics(d); return u ? `<img class="${cls}" src="${esc(u)}" data-next="${esc(JSON.stringify(rest))}" data-cat="${esc(d.category)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="${cls} noimg">${esc(d.category)}</span>`; };
 const ring = q => q == null ? '' : `<span class="ring"><svg viewBox="0 0 50 50"><circle cx="25" cy="25" r="20"/><circle cx="25" cy="25" r="20" stroke-dasharray="126" stroke-dashoffset="${126 * (1 - q / 100)}"/></svg><span style="position:relative">${Math.round(q)}</span></span>`;
 const badge = d => d.decision === '추천' ? `<span class="b g">${C.off(d) > 0 ? C.off(d) + '% 할인' : '추천'}</span>` : `<span class="b ${d.decision === '비추천' ? 'r' : 'n'}">${esc(d.decision)}</span>`;
 const chev = '<svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2"><path d="m4 7 5 5 5-5"/></svg>';
@@ -29,7 +29,7 @@ function drawToday() {
   <button class="card" data-go="deals" data-f0="추천"><span><span class="big">${rank.length}<small>개</small></span><span class="mut" style="display:block">오늘 추천하는 상품</span></span><span class="trio" style="padding-left:20px">${rank.slice(0, 3).map(d => pic(d)).join('')}</span></button>
   <div class="card">${nx ? `<span><span class="b">${esc(C.when(nx.at).join(' '))}</span></span><div class="big" style="margin-top:10px">${nx.left === 0 ? '오늘' : `${nx.left}<small>일</small>`}</div><p class="mut">${esc(nx.title)}</p>` : '<div class="big">없음</div><p class="mut">다가오는 일정</p>'}</div>
   <div class="card"><span><span class="b n">${R[at + 1] ? md(R[at + 1].reportDate) + ' 대비' : '첫 보고서'}</span></span><div class="big" style="margin-top:10px">${ch ? ch.length : '-'}${ch ? '<small>건</small>' : ''}</div><p class="mut">${ch ? '달라진 것' : '비교할 보고서가 없습니다'}</p></div></div>
-  ${ch?.length ? `<div class="head"><h2>달라진 것</h2></div><div class="card chg">${ch.map(c => `<button ${c.home ? `data-h="${esc(c.id)}" data-go="homes"` : `data-d="${esc(c.id)}"`}><span><h3>${esc(c.name)}</h3><span class="mut">${esc(c.text)}</span></span><span class="b ${c.tone}">${esc(c.tag)}</span></button>`).join('')}${ch.length > 5 ? `<button class="more" data-more>${ch.length - 5}건 더 보기</button>` : ''}</div>` : ''}
+  ${ch?.length ? `<div class="head"><h2>달라진 것</h2></div><div class="card chg">${ch.map(c => `<button ${c.home ? `data-h="${esc(c.id)}" data-go="homes"` : `data-d="${esc(c.id)}"`}><span><span class="st ${c.tone}">${esc(c.tag)}</span><h3>${esc(c.name)}</h3><span class="mut">${esc(c.text)}</span></span>${chev}</button>`).join('')}${ch.length > 5 ? `<button class="more" data-more>${ch.length - 5}건 더 보기</button>` : ''}</div>` : ''}
   <div class="two"><div><div class="head"><h2>추천 순위</h2><span class="mut">취향·조건 점수</span></div>${rank.length ? `<div class="rank">${rank.map(d => `<button data-d="${esc(d.id)}">${pic(d)}<span><h3>${esc(d.title)}</h3><span class="price">${money(d.price, d.currency)}</span>${C.off(d) > 0 ? ` <span class="b g">${C.off(d)}%</span>` : ''}</span>${ring(d.score)}</button>`).join('')}</div>` : '<div class="card"><p class="mut">오늘은 추천할 상품이 없습니다.</p></div>'}</div>
   <div><div class="head"><h2>다가오는 일정</h2></div><ul class="card due">${due.length ? due.map(x => { const [a, b] = C.when(x.at); return `<li><time>${a}<small>${b || ''}</small></time><span><h3>${esc(x.title)}</h3>${x.note ? `<span class="mut">${esc(x.note)}</span>` : ''}</span></li>`; }).join('') : '<li style="display:block"><span class="mut">예정된 일정이 없습니다.</span></li>'}</ul></div></div>
   <p class="mut" style="text-align:center;margin-top:24px">${esc(r.version)} · ${C.longDay(r.reportDate)} ${C.hm(r.checkedAt)} 확인</p>`;
@@ -79,9 +79,9 @@ const draw = () => { drawToday(); drawDeals(); drawHomes(); drawRules(); drawBox
 
 function openDeal(id) {
   const r = rep(), d = C.byId(r).get(id); if (!d) return;
-  const h = C.priceHistory(id, R.slice(at)), u = C.safeUrl(d.url), im = C.safeUrl(d.imageUrl, true), g = C.gauge(d), n = note(d);
+  const h = C.priceHistory(id, R.slice(at)), u = C.safeUrl(d.url), [im, ...imNext] = C.pics(d), g = C.gauge(d), n = note(d);
   const x = '<button class="x" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m4 4 10 10M14 4 4 14"/></svg></button>', pos = v => `clamp(54px,${v}%,calc(100% - 54px))`;
-  $('#dlg').innerHTML = `<div class="dimg"${im ? '' : ' style="height:72px;background:none"'}>${im ? `<img src="${esc(im)}" alt="${esc(d.title)}" referrerpolicy="no-referrer">` : ''}${x}</div><div class="db"><div><span>${badge(d)}${n ? ` <span class="b n">${esc(n)}</span>` : ''}</span><h2 id="dt" style="margin-top:10px">${esc(d.title)}</h2><div class="big" style="margin-top:4px">${d.price == null ? '<small>가격 미확인</small>' : d.currency === 'USD' ? money(d.price, 'USD') : d.price.toLocaleString('ko-KR') + '<small>원</small>'}</div>${C.off(d) > 0 ? `<s>${money(d.listPrice, d.currency)}</s>` : ''}</div>
+  $('#dlg').innerHTML = `<div class="dimg"${im ? '' : ' style="height:72px;background:none"'}>${im ? `<img src="${esc(im)}" data-next="${esc(JSON.stringify(imNext))}" alt="${esc(d.title)}" referrerpolicy="no-referrer">` : ''}${x}</div><div class="db"><div><span>${badge(d)}${n ? ` <span class="b n">${esc(n)}</span>` : ''}</span><h2 id="dt" style="margin-top:10px">${esc(d.title)}</h2><div class="big" style="margin-top:4px">${d.price == null ? '<small>가격 미확인</small>' : d.currency === 'USD' ? money(d.price, 'USD') : d.price.toLocaleString('ko-KR') + '<small>원</small>'}</div>${C.off(d) > 0 ? `<s>${money(d.listPrice, d.currency)}</s>` : ''}</div>
   <div class="card why" style="margin:0"><p><b>${d.decision === '추천' ? '추천 이유' : '판단'}</b>${esc(d.reason)}</p>${d.downside ? `<p><b>단점</b>${esc(d.downside)}</p>` : ''}${d.stock && n !== d.stock ? `<p><b>재고</b>${esc(d.stock)}</p>` : ''}${d.unknowns?.length ? `<p><b>미확인</b>${esc(d.unknowns.join(', '))}</p>` : ''}</div>
   ${g ? `<div class="card"><h3>목표가까지</h3><div class="gauge"><i style="left:${g.a}%;width:${g.b - g.a}%"></i><u style="left:${g.p}%"></u><span style="left:${pos(g.p)};top:-32px;font-weight:600">현재 ${money(d.price, d.currency)}</span><span style="left:${pos((g.a + g.b) / 2)};top:22px;color:var(--mut)">목표 ${C.target(d)}</span></div></div>` : ''}
   <div class="card"><h3>가격 기록</h3>${h.pts.length > 1 ? line(h.pts, n => d.currency === 'USD' ? '$' + n : n >= 1e6 ? (n / 1e4).toFixed(1) + '만' : n.toLocaleString('ko-KR')) : `<p class="mut" style="margin-top:4px">${h.days > 1 ? `${md(h.first)}부터 ${h.days}번 확인했고 가격은 그대로입니다.` : `${C.longDay(r.reportDate)}이 첫 기록입니다. 가격이 바뀌면 그래프로 나옵니다.`}</p>`}</div>
@@ -121,8 +121,14 @@ document.addEventListener('click', async e => {
   if (s.logout !== undefined) { store.clear(); R = []; at = 0; await fb.logout(); }
   if (b.id === 'refresh') load(true);
 });
-// 판매처가 이미지를 막으면 빈 그림 대신 안내를 보여준다
-document.addEventListener('error', e => { const t = e.target; if (t.tagName !== 'IMG' || t.closest('.nw')) return; if (t.parentNode.classList.contains('dimg')) { t.parentNode.style.cssText = 'height:72px;background:none'; return t.remove(); } const s = document.createElement('span'); s.className = t.className + ' noimg'; s.innerHTML = '이미지<br>없음'; t.replaceWith(s); }, true);
+// 사진이 안 열리거나 너무 작으면 다음 후보로 바꾸고, 다 안 되면 분류 이름을 보여준다
+const nextPic = t => {
+  const l = JSON.parse(t.dataset.next || '[]'); if (l.length) { t.dataset.next = JSON.stringify(l.slice(1)); t.classList.remove('wide'); t.src = l[0]; return; }
+  if (t.parentNode.classList.contains('dimg')) { t.parentNode.style.cssText = 'height:72px;background:none'; return t.remove(); }
+  const s = document.createElement('span'); s.className = t.className + ' noimg'; s.textContent = t.dataset.cat || ''; t.replaceWith(s);
+};
+document.addEventListener('error', e => { const t = e.target; if (t.tagName === 'IMG' && t.dataset.next) nextPic(t); }, true);
+document.addEventListener('load', e => { const t = e.target; if (t.tagName !== 'IMG' || !t.dataset.next) return; if (t.naturalWidth < 60) return nextPic(t); t.classList.toggle('wide', t.naturalWidth / t.naturalHeight > 1.15); }, true);
 
 /* ---------- 불러오기 ---------- */
 async function load(manual) {

@@ -39,7 +39,7 @@ button:active{transform:scale(.97)}button:disabled{background:#8c98ba;cursor:def
 </main>
 <script type="module">
 import { firebaseConfig } from './config.js';
-import { validate, checkCode } from './validate.js?v=3';
+import { validate, checkCode } from './validate.js?v=4';
 const $ = id => document.getElementById(id);
 const say = (cls, title, lines = []) => {
   const h = document.createElement('h2'); h.textContent = title;
@@ -80,7 +80,7 @@ else {
     try {
       const saved = await fb.save(r.data), s = r.summary;
       if (JSON.stringify(saved) !== JSON.stringify(r.data)) throw new Error('저장된 내용이 보낸 내용과 다릅니다');
-      say('ok', s.test ? '시험 등록 완료' : '등록 완료', [`${s.date} ${s.version}`, `핫딜 ${s.deals}개, 이사 후보 ${s.homes}곳, 뉴스 ${s.news}개`, `${s.bytes.toLocaleString('ko-KR')}바이트`, `확인 코드 ${got}`]);
+      say('ok', s.test ? '시험 등록 완료' : '등록 완료', [`${s.date} ${s.version}`, `핫딜 ${s.deals}개, 이사 후보 ${s.homes}곳, 뉴스 ${s.news}개`, `${s.bytes.toLocaleString('ko-KR')}바이트`, `확인 코드 ${got}`, ...(s.noImage.length ? [`사진 없는 상품 ${s.noImage.length}개: ${s.noImage.join(', ')}`] : [])]);
       $('sendForm').reset();
     } catch (err) { say('bad', '저장 실패', [why(err)]); }
     $('sendBtn').disabled = false; $('sendBtn').textContent = '검사하고 등록';

@@ -69,6 +69,7 @@ export function validate(text, today = kstToday()) {
     for (const k of ['downside', 'stock']) maybe(o, k, v => typeof v === 'string', '글자여야 합니다.', at);
     maybe(o, 'endsAt', isTime, '2026-12-21T09:59:00+09:00 형식이어야 합니다.', at);
     for (const k of ['url', 'imageUrl']) maybe(o, k, isUrl, 'http로 시작하는 주소여야 합니다.', at);
+    maybe(o, 'images', v => Array.isArray(v) && v.length <= 5 && v.every(isUrl), '사진 주소 5개 이하 목록이어야 합니다.', at);
     if (isUrl(o.url) && new URL(o.url).searchParams.has('ref')) bad(at + 'url', '주소에서 ref= 값을 지워야 합니다.');
     maybe(o, 'unknowns', strings, '글자 목록이어야 합니다.', at);
     if (o.decision === '추천' && !isNum(o.price)) bad(at + 'price', '추천 상품에는 가격이 있어야 합니다.');
@@ -150,7 +151,7 @@ export function validate(text, today = kstToday()) {
   if (size > 400000) bad('전체 크기', `${size}바이트입니다. 400,000바이트보다 작아야 합니다. 이미지를 넣지 않았는지 확인하세요.`);
   return {
     ok: errors.length === 0, errors, data: d,
-    summary: { date: d.reportDate, version: d.version, test: d.test === true, deals: list('deals').length, homes: list('homes').length, news: list('news').length, bytes: size }
+    summary: { date: d.reportDate, version: d.version, test: d.test === true, deals: list('deals').length, homes: list('homes').length, news: list('news').length, noImage: list('deals').filter(o => ['추천', '대기', '비추천'].includes(o?.decision) && !isUrl(o.imageUrl) && !o.images?.length).map(o => o.title), bytes: size }
   };
 }
 

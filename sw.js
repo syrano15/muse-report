@@ -1,5 +1,5 @@
 // 인터넷이 되면 항상 새 파일을, 안 되면 저장해 둔 파일을 쓴다. 보고서 데이터는 건드리지 않는다.
-const V = 'muse-report-4', SHELL = ['./', 'app.css', 'app.js', 'calc.js', 'news.js', 'news.css', 'fb.js', 'config.js', 'hero.js', 'manifest.webmanifest', 'icons/icon-192.png'];
+const V = 'muse-report-5', SHELL = ['./', 'app.css', 'app.js', 'calc.js', 'news.js', 'news.css', 'fb.js', 'config.js', 'hero.js', 'manifest.webmanifest', 'icons/icon-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('muse-report-') && x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
