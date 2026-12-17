@@ -1,0 +1,24 @@
+# main에 올라온 앱을 muse-report.web.app에 올린다
+name: deploy
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  id-token: write
+concurrency:
+  group: deploy
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@7c6bc770dae815cd3e89ee6cdf493a5fab2cc093 # v3.0.0
+        with:
+          workload_identity_provider: projects/609617135467/locations/global/workloadIdentityPools/github/providers/muse-report
+          service_account: muse-deploy@muse-report.iam.gserviceaccount.com
+      - run: npx -y firebase-tools@15.37.0 deploy --only hosting --project muse-report --non-interactive

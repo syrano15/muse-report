@@ -8,6 +8,7 @@
    "**/.*/**",
    "README.md",
    "format.md",
+   "install.html",
    "submit.html",
    "news-test/**"
   ],
@@ -24,6 +25,12 @@
       "value": "nosniff"
      }
     ]
+   }
+  ],
+  "rewrites": [
+   {
+    "source": "/install.html",
+    "destination": "/index.html"
    }
   ]
  }
