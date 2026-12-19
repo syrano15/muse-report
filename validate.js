@@ -124,7 +124,7 @@ export function validate(text, today = kstToday()) {
   });
   // 뉴스는 없어도 된다. 있으면 처음 보는 사람이 물을 질문과 서로 다른 언론사 2곳이 있어야 한다.
   maybe(d, 'news', Array.isArray, '목록이어야 합니다.');
-  if (list('news').length > 8) bad('news', '8개까지만 넣습니다.');
+  if (list('news').length > 20) bad('news', '20개까지만 넣습니다.');
   const nid = new Map(), https = v => isUrl(v) && v.startsWith('https:'), short = n => v => isStr(v) && v.length <= n;
   each('news', 'title', (o, at) => {
     uid(o, at, nid);
