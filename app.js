@@ -1,9 +1,9 @@
 import { firebaseConfig } from './config.js';
 import * as fb from './fb.js';
-import * as C from './calc.js?v=120';
+import * as C from './calc.js?v=121';
 import * as News from './news.js';
 
-const APP = '1.2.0', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
+const APP = '1.2.1', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
 const $ = s => document.querySelector(s), { esc, money, md, eok } = C;
 let R = [], at = 0, F = '전체', homeId = null, month = null, cur = 'today', loadedAt = 0, app = matchMedia('(display-mode: standalone)').matches;
 const rep = () => R[at], latest = () => at === 0;
@@ -35,7 +35,7 @@ function drawToday() {
   ${rank.length ? `<div class="picks">${rank.map(pick).join('')}</div>` : '<div class="card"><p class="mut">오늘은 추천할 상품이 없습니다.</p></div>'}
   <div class="two"><div><div class="head"><h2>다가오는 일정</h2></div><ul class="card due">${due.length ? due.map(x => { const [a, b] = C.when(x.at); return `<li><time>${a}<small>${b || ''}</small></time><span><h3>${esc(x.title)}</h3>${x.note ? `<span class="mut">${esc(x.note)}</span>` : ''}</span></li>`; }).join('') : '<li style="display:block"><span class="mut">예정된 일정이 없습니다.</span></li>'}</ul></div>
   <div><div class="head"><h2>이사 후보</h2><button class="lk" data-go="homes">자세히</button></div>${homeMini(r, ch)}</div></div>
-  ${wait.length ? `<div class="head"><h2>지켜보는 상품</h2><span class="mut">${wait.length}개</span></div><div class="card wl"><ul class="rows">${wait.map(d => `<li><button data-d="${esc(d.id)}"><span>${esc(d.title)}<small>${esc(d.reason)}</small></span><b>${money(d.price, d.currency)}<small>${esc(note(d) || d.decision)}</small></b></button></li>`).join('')}</ul></div>` : ''}
+  ${wait.length ? `<div class="head"><h2>보류 중인 상품</h2><span class="mut">Muse가 아직 추천하지 않은 ${wait.length}개</span></div><div class="wl">${wait.map(d => { const o = C.off(d), n = note(d); return `<button class="wi" data-d="${esc(d.id)}">${pic(d, 'ph')}<span class="tx"><span class="tg"><span class="b n">${esc(d.decision)}</span>${o > 0 ? `<span class="b g">${o}% 할인</span>` : ''}</span><h3>${esc(d.title)}</h3><span class="price">${money(d.price, d.currency)}</span>${n ? `<span class="due">${esc(n)}</span>` : ''}</span></button>`; }).join('')}${wait.length > 4 ? `<button class="more" data-more>${wait.length - 4}개 더 보기</button>` : ''}</div>` : ''}
   ${ch?.length ? `<details class="chgd" id="chg"><summary><span>${md(prev.reportDate)} 대비 달라진 것 <span class="b">${ch.length}건</span></span>${chev}</summary><div class="chg all">${ch.map(c => `<button ${c.home ? `data-h="${esc(c.id)}" data-go="homes"` : `data-d="${esc(c.id)}"`}><span><span class="st ${c.tone}">${esc(c.tag)}</span><h3>${esc(c.name)}</h3><span class="mut">${esc(c.text)}</span></span>${chev}</button>`).join('')}</div></details>` : ''}
   <p class="mut" style="text-align:center;margin-top:24px">${esc(r.version)} · ${C.longDay(r.reportDate)} ${C.hm(r.checkedAt)} 확인</p>`;
 }
@@ -103,10 +103,9 @@ const N = [['today', '오늘', '<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9
 const MINE = N.map(n => n[0]), SEC = { news: ['뉴스', '국내'], world: ['국제', '국제'] }, VIEWS = [...MINE, 'news', 'world'], pos = {};
 const TABS = [['today', '내 보고서', N[0][2]], ['news', '뉴스', '<path d="M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v9a2 2 0 0 1-2 2M8 9h5M8 13h5"/>'], ['world', '국제', '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>']];
 $('#nav').innerHTML = TABS.map(n => `<button data-go="${n[0]}"><svg viewBox="0 0 24 24">${n[2]}</svg>${n[1]}</button>`).join('');
-// 내 보고서 안의 메뉴(오늘·핫딜·이사·보고함). 위에 붙어 다니고 개수를 같이 보여준다
+// 내 보고서 안의 메뉴(오늘·핫딜·이사·보고함). 위에 붙어 다닌다
 function drawSub() {
-  const r = rep(), cnt = { deals: r ? r.deals.filter(d => !['감시', '건너뜀'].includes(d.decision)).length : 0, homes: r ? r.homes.length : 0 };
-  $('#subnav .wrap').innerHTML = N.map(n => `<button data-go="${n[0]}"${n[0] === cur ? ' aria-current="page"' : ''}>${n[1]}${cnt[n[0]] ? `<i>${cnt[n[0]]}</i>` : ''}</button>`).join('');
+  $('#subnav .wrap').innerHTML = N.map(n => `<button data-go="${n[0]}"${n[0] === cur ? ' aria-current="page"' : ''}>${n[1]}</button>`).join('');
 }
 addEventListener('scroll', () => $('#subnav').classList.toggle('stuck', scrollY > 4), { passive: true });
 let openId = null;
