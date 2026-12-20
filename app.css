@@ -117,3 +117,45 @@ a.wk{text-decoration:none;transition:transform 160ms var(--out)}a.wk:active{tran
 .deal[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 a.lnk{display:inline-flex;align-items:center;text-decoration:none}
+/* 1.2.0 내 보고서 메뉴: 위에 붙어 다니는 큰 버튼 */
+#subnav{position:sticky;top:0;z-index:15;background:var(--navy);padding:10px 0;transition:box-shadow 200ms ease}#subnav[hidden]{display:none}
+#subnav.stuck{box-shadow:0 12px 24px -14px #0a0c22}
+#subnav .wrap{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}#subnav .wrap::-webkit-scrollbar{display:none}
+#subnav button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:0 16px;border-radius:99px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff2e;color:#fff;font-size:16.5px;font-weight:600;transition:transform 160ms var(--out),background-color 180ms ease,color 180ms ease}
+#subnav button[aria-current]{background:#fff;color:var(--navy);box-shadow:none}
+#subnav i{font-style:normal;font-size:13px;font-weight:600;min-width:23px;height:22px;padding:0 7px;border-radius:99px;background:var(--blue);color:#fff;display:inline-grid;place-items:center}
+@media (hover:hover) and (pointer:fine){#subnav button:not([aria-current]):hover{background:#ffffff26}}
+.hero .top{justify-content:flex-end}
+/* 오늘 화면 요약 줄 */
+.strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.strip>*{background:#fff;border-radius:20px;padding:12px 14px 13px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%}
+.strip .k{font-size:13px;color:var(--mut);font-weight:500;line-height:1.35}
+.strip b{font-size:26px;font-weight:600;letter-spacing:-.03em;line-height:1.15}.strip b small{font-size:.58em;margin-left:2px;font-weight:500;letter-spacing:0}
+.strip .d{font-size:13.5px;color:var(--mut);line-height:1.38;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-wrap:balance}
+.strip>:first-child{background:var(--blue);color:#fff}.strip>:first-child .k,.strip>:first-child .d{color:#dbe6ff}
+.head .lk{color:var(--blue);font-weight:600;font-size:15px;min-height:44px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}.head .lk::after{content:"›";font-size:20px;line-height:1}
+.head{align-items:center}
+/* 오늘의 추천 카드 */
+.picks{display:grid;gap:12px}
+.pick{display:grid;grid-template-columns:112px minmax(0,1fr);gap:16px;width:100%;background:#fff;border-radius:24px;padding:12px;align-items:stretch}
+.pick .pv{position:relative;display:block}
+.pick .ph{display:block;width:100%;height:100%;min-height:156px;border-radius:16px;object-fit:cover;background:var(--soft)}
+.pick .no{position:absolute;left:7px;top:7px;min-width:28px;height:28px;padding:0 8px;border-radius:99px;background:var(--navy);color:#fff;font-weight:600;font-size:14px;display:grid;place-items:center}
+.pick .tx{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:4px 4px 2px 0}
+.pick .tg{display:flex;flex-wrap:wrap;gap:5px;align-items:center}.pick .cat{font-size:13px;color:var(--mut)}
+.pick h3{font-size:18px}
+.pick .pr{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}.pick .price{font-size:24px;letter-spacing:-.03em;line-height:1.2}
+.pick .rs{font-size:15px;line-height:1.58;color:#2c3358;text-wrap:pretty}
+.pick .dn{font-size:14px;line-height:1.52;color:var(--mut);text-wrap:pretty}.pick .dn b{font-weight:600;color:var(--ink);margin-right:6px}
+.pick .ft{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin-top:auto;padding-top:4px}
+.pick .due{font-size:14px;font-weight:600;color:var(--blue)}
+.pick.lead1{grid-template-columns:140px minmax(0,1fr)}.pick.lead1 .ph{min-height:200px}.pick.lead1 h3{font-size:21px}.pick.lead1 .price{font-size:30px}
+.pick .noimg{font-size:13px}
+@media(min-width:800px){.picks{grid-template-columns:repeat(2,minmax(0,1fr))}.pick.lead1{grid-column:1/-1;grid-template-columns:200px minmax(0,1fr);gap:22px;padding:14px}.pick.lead1 .ph{min-height:270px}.pick.lead1 .tx{padding:10px 8px 6px 0;gap:8px}.pick.lead1 .rs{font-size:16px}}
+/* 이사 요약 */
+.hm .hs{font-weight:600;font-size:16px}.cols.mini{height:178px;margin-top:12px}.cols.mini i{animation:none}
+/* 지켜보는 상품, 달라진 것 */
+.wl{padding-block:4px}.wl .rows li:first-child{border:0}.wl .rows b{text-align:right}.wl .rows b small{font-weight:500}
+.wl .rows button{align-items:center;min-height:44px}
+.chgd{margin-top:28px;scroll-margin-top:80px}.chgd summary>span{display:inline-flex;align-items:center;gap:8px}.chgd .chg{padding:0 0 8px}.chgd .chg button:first-child{border-top:1px solid var(--line)}
+.pick .ph.noimg{display:grid;place-items:center}.head{min-height:44px}.wl .rows b{flex:none}

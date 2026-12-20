@@ -1,9 +1,9 @@
 import { firebaseConfig } from './config.js';
 import * as fb from './fb.js';
-import * as C from './calc.js?v=111';
+import * as C from './calc.js?v=120';
 import * as News from './news.js';
 
-const APP = '1.1.1', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
+const APP = '1.2.0', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
 const $ = s => document.querySelector(s), { esc, money, md, eok } = C;
 let R = [], at = 0, F = '전체', homeId = null, month = null, cur = 'today', loadedAt = 0, app = matchMedia('(display-mode: standalone)').matches;
 const rep = () => R[at], latest = () => at === 0;
@@ -23,16 +23,28 @@ function drawToday() {
   const r = rep(), st = C.state(r, latest(), new Date());
   $('#say').innerHTML = `<span class="new"><i></i><span>${esc(st.chip)}</span>${r ? `<span style="color:var(--blue)">${esc(r.version)}</span>` : ''}</span><h1>${esc(st.title)}</h1>${st.sub ? `<p>${esc(st.sub)}</p>` : ''}${latest() ? '' : '<button class="back" data-at="0">최신 보고서로</button>'}`;
   if (!r) { $('#todayBody').innerHTML = '<div class="card empty"><h2>아직 받은 보고서가 없습니다</h2><p class="mut" style="margin-top:8px">Muse가 첫 보고서를 올리면 여기에 나옵니다.</p></div>'; return; }
-  const by = C.byId(r), rank = r.ranking.map(id => by.get(id)).filter(Boolean), due = C.upcoming(r, latest() ? new Date() : new Date(r.checkedAt)), ch = C.changes(r, R[at + 1]);
-  const nx = due[0];
-  $('#todayBody').innerHTML = `<div class="stats">
-  <button class="card" data-go="deals" data-f0="추천"><span><span class="big">${rank.length}<small>개</small></span><span class="mut" style="display:block">오늘 추천하는 상품</span></span><span class="trio" style="padding-left:20px">${rank.slice(0, 3).map(d => pic(d)).join('')}</span></button>
-  <div class="card">${nx ? `<span><span class="b">${esc(C.when(nx.at).join(' '))}</span></span><div class="big" style="margin-top:10px">${nx.left === 0 ? '오늘' : `${nx.left}<small>일</small>`}</div><p class="mut">${esc(nx.title)}</p>` : '<div class="big">없음</div><p class="mut">다가오는 일정</p>'}</div>
-  <div class="card"><span><span class="b n">${R[at + 1] ? md(R[at + 1].reportDate) + ' 대비' : '첫 보고서'}</span></span><div class="big" style="margin-top:10px">${ch ? ch.length : '-'}${ch ? '<small>건</small>' : ''}</div><p class="mut">${ch ? '달라진 것' : '비교할 보고서가 없습니다'}</p></div></div>
-  ${ch?.length ? `<div class="head"><h2>달라진 것</h2></div><div class="card chg">${ch.map(c => `<button ${c.home ? `data-h="${esc(c.id)}" data-go="homes"` : `data-d="${esc(c.id)}"`}><span><span class="st ${c.tone}">${esc(c.tag)}</span><h3>${esc(c.name)}</h3><span class="mut">${esc(c.text)}</span></span>${chev}</button>`).join('')}${ch.length > 5 ? `<button class="more" data-more>${ch.length - 5}건 더 보기</button>` : ''}</div>` : ''}
-  <div class="two"><div><div class="head"><h2>추천 순위</h2><span class="mut">취향·조건 점수</span></div>${rank.length ? `<div class="rank">${rank.map(d => `<button data-d="${esc(d.id)}">${pic(d)}<span><h3>${esc(d.title)}</h3><span class="price">${money(d.price, d.currency)}</span>${C.off(d) > 0 ? ` <span class="b g">${C.off(d)}%</span>` : ''}</span>${ring(d.score)}</button>`).join('')}</div>` : '<div class="card"><p class="mut">오늘은 추천할 상품이 없습니다.</p></div>'}</div>
-  <div><div class="head"><h2>다가오는 일정</h2></div><ul class="card due">${due.length ? due.map(x => { const [a, b] = C.when(x.at); return `<li><time>${a}<small>${b || ''}</small></time><span><h3>${esc(x.title)}</h3>${x.note ? `<span class="mut">${esc(x.note)}</span>` : ''}</span></li>`; }).join('') : '<li style="display:block"><span class="mut">예정된 일정이 없습니다.</span></li>'}</ul></div></div>
+  const by = C.byId(r), rank = r.ranking.map(id => by.get(id)).filter(Boolean), due = C.upcoming(r, latest() ? new Date() : new Date(r.checkedAt)), prev = R[at + 1], pb = prev && C.byId(prev), ch = C.changes(r, prev);
+  const nx = due[0], all = C.sorted(r), main = all.filter(d => !['감시', '건너뜀'].includes(d.decision)), wait = all.filter(d => ['대기', '감시'].includes(d.decision));
+  const pick = (d, i) => { const t = C.diff(d, pb), n = note(d), o = C.off(d);
+    return `<button class="pick${i === 0 ? ' lead1' : ''}" data-d="${esc(d.id)}"><span class="pv">${pic(d, 'ph')}<span class="no">${i + 1}</span></span><span class="tx"><span class="tg">${o > 0 ? `<span class="b g">${o}% 할인</span>` : ''}${t && t.tag !== d.decision ? `<span class="b ${t.tone}">${esc(t.tag)}</span>` : ''}<span class="cat">${esc([d.category, d.seller].filter(Boolean).join(' · '))}</span></span><h3>${esc(d.title)}</h3><span class="pr"><span class="price">${money(d.price, d.currency)}</span>${o > 0 ? `<s>${money(d.listPrice, d.currency)}</s>` : ''}</span><span class="rs">${esc(d.reason)}</span>${d.downside ? `<span class="dn"><b>단점</b>${esc(d.downside)}</span>` : ''}<span class="ft"><span class="due">${esc(n)}</span>${ring(d.score)}</span></span></button>`; };
+  $('#todayBody').innerHTML = `<div class="strip">
+  <button data-go="deals" data-f0="추천"><span class="k">오늘 추천</span><b>${rank.length}<small>개</small></b><span class="d">핫딜에서 모아 보기</span></button>
+  <div><span class="k">${nx ? '다음 마감 · ' + esc(C.when(nx.at).join(' ')) : '다가오는 일정'}</span><b>${nx ? (nx.left === 0 ? '오늘' : `${nx.left}<small>일 뒤</small>`) : '없음'}</b><span class="d">${nx ? esc(nx.title) : '예정된 일정이 없습니다'}</span></div>
+  ${ch?.length ? `<button data-jump="chg">` : '<div>'}<span class="k">${prev ? md(prev.reportDate) + ' 대비' : '첫 보고서'}</span><b>${ch ? `${ch.length}<small>건</small>` : '-'}</b><span class="d">${ch ? '달라진 것' : '비교할 보고서가 없습니다'}</span>${ch?.length ? '</button>' : '</div>'}</div>
+  <div class="head"><h2>오늘의 추천</h2><button class="lk" data-go="deals">핫딜 전체 ${main.length}개</button></div>
+  ${rank.length ? `<div class="picks">${rank.map(pick).join('')}</div>` : '<div class="card"><p class="mut">오늘은 추천할 상품이 없습니다.</p></div>'}
+  <div class="two"><div><div class="head"><h2>다가오는 일정</h2></div><ul class="card due">${due.length ? due.map(x => { const [a, b] = C.when(x.at); return `<li><time>${a}<small>${b || ''}</small></time><span><h3>${esc(x.title)}</h3>${x.note ? `<span class="mut">${esc(x.note)}</span>` : ''}</span></li>`; }).join('') : '<li style="display:block"><span class="mut">예정된 일정이 없습니다.</span></li>'}</ul></div>
+  <div><div class="head"><h2>이사 후보</h2><button class="lk" data-go="homes">자세히</button></div>${homeMini(r, ch)}</div></div>
+  ${wait.length ? `<div class="head"><h2>지켜보는 상품</h2><span class="mut">${wait.length}개</span></div><div class="card wl"><ul class="rows">${wait.map(d => `<li><button data-d="${esc(d.id)}"><span>${esc(d.title)}<small>${esc(d.reason)}</small></span><b>${money(d.price, d.currency)}<small>${esc(note(d) || d.decision)}</small></b></button></li>`).join('')}</ul></div>` : ''}
+  ${ch?.length ? `<details class="chgd" id="chg"><summary><span>${md(prev.reportDate)} 대비 달라진 것 <span class="b">${ch.length}건</span></span>${chev}</summary><div class="chg all">${ch.map(c => `<button ${c.home ? `data-h="${esc(c.id)}" data-go="homes"` : `data-d="${esc(c.id)}"`}><span><span class="st ${c.tone}">${esc(c.tag)}</span><h3>${esc(c.name)}</h3><span class="mut">${esc(c.text)}</span></span>${chev}</button>`).join('')}</div></details>` : ''}
   <p class="mut" style="text-align:center;margin-top:24px">${esc(r.version)} · ${C.longDay(r.reportDate)} ${C.hm(r.checkedAt)} 확인</p>`;
+}
+// 오늘 화면의 이사 요약: 후보별 실거래 막대와 달라진 점 한 줄
+function homeMini(r, ch) {
+  const H = [...r.homes].sort((a, b) => (a.salePrice ?? 0) - (b.salePrice ?? 0)); if (!H.length) return '<div class="card"><p class="mut">이사 후보가 없습니다.</p></div>';
+  const hc = ch ? ch.filter(c => c.home) : null, { base, top } = C.scale(H);
+  const say = hc == null ? `후보 ${H.length}곳` : hc.length ? `후보 ${H.length}곳 중 ${hc.length}곳이 달라졌습니다` : `후보 ${H.length}곳, 새 실거래·호가 변화가 없습니다`;
+  return `<div class="card hm"><p class="hs">${esc(say)}</p>${r.homesChangedAt ? `<p class="mut">마지막으로 바뀐 날 ${C.longDay(r.homesChangedAt)}</p>` : ''}<div class="cols mini" style="--n:${H.length}">${H.map(h => `<button data-h="${esc(h.id)}" data-go="homes"><b>${h.salePrice ? eok(h.salePrice) : '?'}</b><i class="${h.salePrice ? '' : 'q'}" style="height:${h.salePrice ? Math.max(8, (h.salePrice - base) / (top - base) * 96) : 30}px"></i><span>${C.shortName(h).map(esc).join('<br>')}</span></button>`).join('')}</div><p class="mut" style="margin-top:8px">단위 억 원. 막대를 누르면 이사 화면에서 자세히 봅니다.</p></div>`;
 }
 const note = d => d.endsAt ? C.when(d.endsAt).join(' ') + '까지' : d.targetMax != null ? '목표 ' + C.target(d) : d.stock || '';
 function drawDeals() {
@@ -56,15 +68,12 @@ function drawHomes() {
 }
 function drawHome() {
   const h = rep().homes.find(x => x.id === homeId); if (!h) return;
-  document.querySelectorAll('.cols button').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === homeId));
+  document.querySelectorAll('#homesBody .cols button').forEach(b => b.setAttribute('aria-pressed', b.dataset.h === homeId));
   const basis = [h.saleDate && md(h.saleDate), h.priceBasis, h.saleFloor != null && h.saleFloor + '층'].filter(Boolean).join(' '), hist = C.homeHistory(h, R.slice(at));
   const facts = [h.builtYear && h.builtYear + '년', h.households && h.households.toLocaleString('ko-KR') + '세대', h.areaM2 && `전용 ${h.areaM2}㎡`, h.askingPrice && `호가 ${eok(h.askingPrice)}억`, ...(h.facts || [])].filter(Boolean);
   $('#home').innerHTML = `<div class="card"><h2>${esc(h.name)}</h2><div class="big" style="margin-top:8px">${h.salePrice ? `${eok(h.salePrice)}<small>억</small>` : '<small>가격 미확인</small>'}</div>${basis ? `<span class="b">${esc(basis)}</span> ` : ''}<span class="b n">${esc(h.decision)}</span><div class="facts">${facts.map(x => `<span class="b n">${esc(x)}</span>`).join('')}</div><div class="why"><p><b>판단</b>${esc(h.reason)}</p>${h.downside ? `<p><b>단점</b>${esc(h.downside)}</p>` : ''}${h.unknowns?.length ? `<p><b>미확인</b>${esc(h.unknowns.join(', '))}</p>` : ''}</div></div>`
     + (hist.length > 1 ? `<div class="card"><h3>실거래 흐름</h3>${line(hist, n => eok(n) + '억')}<p class="mut">층이 서로 다르면 같은 조건의 비교가 아닙니다.</p></div>` : '')
     + (h.commutes?.length ? `<div class="com">${h.commutes.map(c => `<div class="card"><h3>${esc(c.to)}</h3><div class="big" style="margin-top:6px">${esc(c.minutes)}<small>분</small></div><p class="mut">${esc(c.route || '')}</p></div>`).join('')}</div><p class="mut" style="padding:0 4px">${C.longDay(h.commutes[0].measuredAt)} ${C.hm(h.commutes[0].measuredAt)}에 조회한 시간입니다.</p>` : '');
-}
-function drawRules() {
-  const c = rep()?.criteria; $('#rg').innerHTML = c ? [['좋아하는 것', '', c.prefer], ['추천하지 않는 것', 'no', c.exclude], ['이미 있거나 예판한 것', '', c.owned]].filter(a => a[2]?.length).map(a => `<div class="card"><h2>${a[0]}</h2><div class="tags ${a[1]}">${a[2].map(x => `<span>${esc(x)}</span>`).join('')}</div></div>`).join('') : '<div class="card empty"><p class="mut">아직 받은 보고서가 없습니다.</p></div>';
 }
 function drawBox() {
   const today = C.kst(new Date()); month ||= (rep()?.reportDate || today).slice(0, 7);
@@ -75,7 +84,7 @@ function drawBox() {
   <div class="list">${R.slice(0, 10).map((r, i) => `<button class="card" data-at="${i}"><span><h3>${C.longDay(r.reportDate)}</h3><span class="mut">${esc(r.version)} · ${esc(r.headline)}</span></span>${i === 0 ? '<span class="b">최신</span>' : r.status === 'no_change' ? '<span class="b n">변화 없음</span>' : ''}</button>`).join('')}</div></div></div>
   <div class="foot"><button class="chip" data-logout>로그아웃</button></div><p class="mut" style="text-align:center;margin-top:12px">앱 버전 ${APP}</p>`;
 }
-const draw = () => { drawToday(); drawDeals(); drawHomes(); drawRules(); drawBox(); drawNews(); };
+const draw = () => { drawSub(); drawToday(); drawDeals(); drawHomes(); drawBox(); drawNews(); };
 
 function openDeal(id) {
   const r = rep(), d = C.byId(r).get(id); if (!d) return;
@@ -90,11 +99,16 @@ function openDeal(id) {
 }
 
 /* ---------- 이동 ---------- */
-const N = [['today', '오늘', '<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'], ['deals', '핫딜', '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.4"/>'], ['homes', '이사', '<path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/>'], ['rules', '기준', '<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>'], ['box', '보고함', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>']];
+const N = [['today', '오늘', '<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'], ['deals', '핫딜', '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.4"/>'], ['homes', '이사', '<path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/>'], ['box', '보고함', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>']];
 const MINE = N.map(n => n[0]), SEC = { news: ['뉴스', '국내'], world: ['국제', '국제'] }, VIEWS = [...MINE, 'news', 'world'], pos = {};
 const TABS = [['today', '내 보고서', N[0][2]], ['news', '뉴스', '<path d="M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v9a2 2 0 0 1-2 2M8 9h5M8 13h5"/>'], ['world', '국제', '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>']];
 $('#nav').innerHTML = TABS.map(n => `<button data-go="${n[0]}"><svg viewBox="0 0 24 24">${n[2]}</svg>${n[1]}</button>`).join('');
-document.querySelectorAll('.sub').forEach(x => x.innerHTML = N.map(n => `<button data-go="${n[0]}"${n[0] === x.closest('.view').id ? ' aria-current="page"' : ''}><span>${n[1]}</span></button>`).join(''));
+// 내 보고서 안의 메뉴(오늘·핫딜·이사·보고함). 위에 붙어 다니고 개수를 같이 보여준다
+function drawSub() {
+  const r = rep(), cnt = { deals: r ? r.deals.filter(d => !['감시', '건너뜀'].includes(d.decision)).length : 0, homes: r ? r.homes.length : 0 };
+  $('#subnav .wrap').innerHTML = N.map(n => `<button data-go="${n[0]}"${n[0] === cur ? ' aria-current="page"' : ''}>${n[1]}${cnt[n[0]] ? `<i>${cnt[n[0]]}</i>` : ''}</button>`).join('');
+}
+addEventListener('scroll', () => $('#subnav').classList.toggle('stuck', scrollY > 4), { passive: true });
 let openId = null;
 function drawNews() {
   for (const k of ['news', 'world']) {
@@ -102,7 +116,7 @@ function drawNews() {
     n ? News.detail(box, n, SEC[k][0]) : News.list(box, { title: SEC[k][0], day: C.longDay(r?.reportDate || C.kst(new Date())), items, empty: all ? '' : '아직 받은 뉴스가 없습니다. Muse가 뉴스를 보내면 여기에 나옵니다.' });
   }
 }
-function show(id, first) { cur = id; VIEWS.forEach(n => { const v = document.getElementById(n), on = n === id; v.hidden = !on; v.classList.toggle('in', on && !first && !SEC[n]); });
+function show(id, first) { cur = id; $('#subnav').hidden = !MINE.includes(id); document.querySelectorAll('#subnav button').forEach(b => b.dataset.go === id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); VIEWS.forEach(n => { const v = document.getElementById(n), on = n === id; v.hidden = !on; v.classList.toggle('in', on && !first && !SEC[n]); });
   const i = Math.max(0, TABS.findIndex(t => t[0] === id)); TABS.forEach((t, j) => { const b = $('#nav').children[j]; i === j ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }); $('#nav').style.setProperty('--i', i); scrollTo(0, 0); }
 const route = first => { const [h, sub] = location.hash.slice(1).split('/'), id = VIEWS.includes(h) ? h : 'today'; openId = SEC[id] && sub ? decodeURIComponent(sub) : null; show(id, first); if (SEC[id]) { drawNews(); scrollTo(0, openId ? 0 : pos[id] || 0); } };
 const go = id => { pos[id] = 0; location.hash.slice(1) === id ? route() : location.hash = id; };
@@ -111,6 +125,7 @@ document.addEventListener('click', async e => {
   const b = e.target.closest('button'); if (e.target === $('#dlg') || b?.classList.contains('x')) return $('#dlg').close(); if (!b) return; const s = b.dataset;
   if (s.news) { if (SEC[cur]) pos[cur] = scrollY; return location.hash = (s.sec || cur) + '/' + s.news; } if (s.back !== undefined) return location.hash = cur;
   if (s.more !== undefined) return b.parentNode.classList.add('all');
+  if (s.jump) { const x = document.getElementById(s.jump); if (x) { x.open = true; x.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion:reduce)').matches ? 'auto' : 'smooth', block: 'start' }); } return; }
   if (s.f0) { F = s.f0; drawDeals(); }
   if (s.h) { homeId = s.h; s.go ? drawHomes() : drawHome(); }
   if (s.at) { at = +s.at; F = '전체'; draw(); return go('today'); }
