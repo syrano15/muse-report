@@ -167,7 +167,9 @@ export function validate(text, today = kstToday()) {
       (Array.isArray(x.points) ? x.points : []).forEach((y, i) => { if (!isObj(y) || !isStr(y.title) || !Array.isArray(y.sides) || y.sides.length < 2 || !y.sides.every(z => isObj(z) && isStr(z.who) && isStr(z.say))) bad(`${p}points[${i}]`, 'title과 sides가 있어야 하고, sides에는 who와 say를 두 쪽 이상 적어야 합니다.'); }); });
     sub('dates', (x, p) => { need(x, 'at', isDay, '2026-12-29 같은 날짜여야 합니다.', p); need(x, 'text', isStr, '비어 있습니다.', p); });
     sub('links', (x, p) => { for (const k of ['source', 'why']) need(x, k, isStr, '비어 있습니다.', p); need(x, 'url', https, 'https로 시작하는 기사 주소여야 합니다.', p); });
-    if (sp) { if (Array.isArray(o.links) && !o.links.length) bad(at + 'links', '기사나 영상 주소가 1개 이상 있어야 합니다.'); }
+    if (sp) { if (Array.isArray(o.links) && !o.links.length) bad(at + 'links', '기사나 영상 주소가 1개 이상 있어야 합니다.');
+      const ytLink = (o.links || []).some(l => /youtube\.com|youtu\.be/.test(l?.url || ''));
+      if (Array.isArray(o.photos) && !o.photos.length && !ytLink) bad(at + 'photos', '스포츠는 사진이 1장 이상 있어야 합니다. 기사 대표 사진(썸네일) 주소라도 넣습니다.'); }
     else if (Array.isArray(o.links) && new Set(o.links.filter(isObj).map(x => x.source)).size < 2) bad(at + 'links', '서로 다른 언론사 기사가 2개 이상 있어야 합니다.');
   });
   if (!isObj(d.criteria)) bad('criteria', '{ } 객체여야 합니다.');

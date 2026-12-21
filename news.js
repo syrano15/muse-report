@@ -7,17 +7,20 @@ const open = (u, ms = 7000) => new Promise(ok => {
   const im = new Image(), end = v => { clearTimeout(t); ok(v); }, t = setTimeout(() => end(0), ms);
   im.referrerPolicy = 'no-referrer'; im.onload = () => end(im.naturalWidth); im.onerror = () => end(0); im.src = u;
 });
+// 유튜브 링크가 있으면 영상 썸네일도 사진 후보로 쓴다
+const yt = n => (n.links || []).map(l => /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/.exec(l.url || '')?.[1]).filter(Boolean).flatMap(id => ['maxresdefault', 'sddefault'].map(q => ({ url: `https://i.ytimg.com/vi/${id}/${q}.jpg`, source: '유튜브 영상', alt: '' })));
+const cands = n => [...(n.photos || []), ...yt(n)];
 // 후보를 앞에서부터 열어 보고 처음으로 쓸 만한 사진을 고른다
 export function photo(n) {
   if (!seen.has(n.id)) seen.set(n.id, (async () => {
-    for (const p of n.photos || []) { const u = web(p.url); if (u && await open(u) >= MIN) return { ...p, url: u }; }
+    for (const p of cands(n)) { const u = web(p.url); if (u && await open(u) >= MIN) return { ...p, url: u }; }
     return null;
   })());
   const p = seen.get(n.id); p.then(v => v || seen.delete(n.id)); return p; // 실패는 기억하지 않아 다음에 다시 시도한다
 }
 const R = '<svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="#1f55d8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">';
-const fig = n => (n.photos || []).length ? `<span class="ph" data-ph="${esc(n.id)}"></span><span class="cr" data-cr="${esc(n.id)}">&nbsp;</span>` : '';
-const card = (n, i) => `<button class="it${i ? '' : ' lead'}${(n.photos || []).length ? '' : ' np'}" data-news="${esc(n.id)}">${fig(n)}<span class="tag">${esc(n.tag)}${n.mine ? '<i>내 이사와 관련</i>' : ''}</span><h2 class="t">${esc(n.title)}</h2><span class="ln">${esc(n.line)}</span></button>`;
+const fig = n => cands(n).length ? `<span class="ph" data-ph="${esc(n.id)}"></span><span class="cr" data-cr="${esc(n.id)}">&nbsp;</span>` : '';
+const card = (n, i) => `<button class="it${i ? '' : ' lead'}${cands(n).length ? '' : ' np'}" data-news="${esc(n.id)}">${fig(n)}<span class="tag">${esc(n.tag)}${n.mine ? '<i>내 이사와 관련</i>' : ''}</span><h2 class="t">${esc(n.title)}</h2><span class="ln">${esc(n.line)}</span></button>`;
 const dayText = at => { const [y, m, d] = at.split('-').map(Number), now = new Date(Date.now() + 9 * 36e5); return (m === now.getUTCMonth() + 1 && y === now.getUTCFullYear() ? '' : m + '월 ') + d + '일'; };
 const dates = d => d?.length ? `<dl>${d.map(x => `<dt>${esc(dayText(x.at))}</dt><dd>${esc(x.text)}</dd>`).join('')}</dl>` : '';
 
