@@ -179,3 +179,6 @@ a.lnk{display:inline-flex;align-items:center;text-decoration:none}
 .idea .price{font-size:23px;letter-spacing:-.03em;line-height:1.2}.idea .price small{font-size:.6em;margin-left:1px;font-weight:500}.idea .pr .mut{font-size:13px}
 .idea .cm{font-size:14px;font-weight:600;color:var(--blue);line-height:1.4}
 .idea .rs{font-size:14.5px;line-height:1.52;color:#2c3358;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;text-wrap:pretty}
+/* 1.4.0 급매 */
+.idea.hot{box-shadow:inset 0 0 0 2px #e0565b}
+.hotnote{display:grid;gap:8px;justify-items:start;background:#fff5f5}.hotnote p{line-height:1.6}

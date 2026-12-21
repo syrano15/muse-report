@@ -109,10 +109,10 @@ export function validate(text, today = kstToday()) {
     });
   });
 
-  // 새로 찾은 집은 없어도 된다. 있으면 6억 이하, 8곳까지, 왜 맞는지와 링크가 있어야 한다.
+  // 새로 찾은 집은 없어도 된다. 있으면 6억 이하, 12곳까지(급매는 개수에 안 셈), 왜 맞는지와 링크가 있어야 한다.
   maybe(d, 'homeIdeas', Array.isArray, '목록이어야 합니다.');
   maybe(d, 'homeIdeasAt', isDay, '날짜여야 합니다.');
-  if (list('homeIdeas').length > 8) bad('homeIdeas', '8곳까지만 넣습니다.');
+  if (list('homeIdeas').filter(o => !o?.urgent).length > 12) bad('homeIdeas', '급매를 빼고 12곳까지만 넣습니다.');
   const iid = new Map();
   each('homeIdeas', 'name', (o, at) => {
     uid(o, at, iid);
@@ -122,7 +122,9 @@ export function validate(text, today = kstToday()) {
     if (isNum(o.price) && o.price > 6e8) bad(at + 'price', '6억 원 이하만 넣습니다.');
     maybe(o, 'priceBasis', v => ['매물 호가', '실거래'].includes(v), '매물 호가 또는 실거래여야 합니다.', at);
     for (const k of ['areaM2', 'floor', 'builtYear', 'households']) maybe(o, k, isNum, '숫자여야 합니다.', at);
-    for (const k of ['downside']) maybe(o, k, v => typeof v === 'string', '글자여야 합니다.', at);
+    for (const k of ['downside', 'urgentNote']) maybe(o, k, v => typeof v === 'string', '글자여야 합니다.', at);
+    maybe(o, 'urgent', v => typeof v === 'boolean', 'true 또는 false여야 합니다.', at);
+    if (o.urgent === true && !isStr(o.urgentNote)) bad(at + 'urgentNote', '급매는 왜 싼지 확인한 내용을 적어야 합니다.');
     for (const k of ['checks', 'unknowns']) maybe(o, k, strings, '글자 목록이어야 합니다.', at);
     need(o, 'url', isUrl, '매물이나 단지 정보 주소가 있어야 합니다.', at);
     maybe(o, 'imageUrl', isUrl, 'http로 시작하는 주소여야 합니다.', at);
