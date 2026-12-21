@@ -1,9 +1,9 @@
 import { firebaseConfig } from './config.js';
 import * as fb from './fb.js';
-import * as C from './calc.js?v=121';
+import * as C from './calc.js?v=130';
 import * as News from './news.js';
 
-const APP = '1.2.1', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
+const APP = '1.3.0', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
 const $ = s => document.querySelector(s), { esc, money, md, eok } = C;
 let R = [], at = 0, F = '전체', homeId = null, month = null, cur = 'today', loadedAt = 0, app = matchMedia('(display-mode: standalone)').matches;
 const rep = () => R[at], latest = () => at === 0;
@@ -35,9 +35,28 @@ function drawToday() {
   ${rank.length ? `<div class="picks">${rank.map(pick).join('')}</div>` : '<div class="card"><p class="mut">오늘은 추천할 상품이 없습니다.</p></div>'}
   <div class="two"><div><div class="head"><h2>다가오는 일정</h2></div><ul class="card due">${due.length ? due.map(x => { const [a, b] = C.when(x.at); return `<li><time>${a}<small>${b || ''}</small></time><span><h3>${esc(x.title)}</h3>${x.note ? `<span class="mut">${esc(x.note)}</span>` : ''}</span></li>`; }).join('') : '<li style="display:block"><span class="mut">예정된 일정이 없습니다.</span></li>'}</ul></div>
   <div><div class="head"><h2>이사 후보</h2><button class="lk" data-go="homes">자세히</button></div>${homeMini(r, ch)}</div></div>
+  ${r.homeIdeas?.length ? `<div class="head"><h2>새로 찾은 집</h2><button class="lk" data-go="homes">${r.homeIdeas.length > 3 ? `전체 ${r.homeIdeas.length}곳` : '이사에서 보기'}</button></div><div class="ideas">${ideaCards(r, 3)}</div>` : ''}
   ${wait.length ? `<div class="head"><h2>보류 중인 상품</h2><span class="mut">Muse가 아직 추천하지 않은 ${wait.length}개</span></div><div class="wl">${wait.map(d => { const o = C.off(d), n = note(d); return `<button class="wi" data-d="${esc(d.id)}">${pic(d, 'ph')}<span class="tx"><span class="tg"><span class="b n">${esc(d.decision)}</span>${o > 0 ? `<span class="b g">${o}% 할인</span>` : ''}</span><h3>${esc(d.title)}</h3><span class="price">${money(d.price, d.currency)}</span>${n ? `<span class="due">${esc(n)}</span>` : ''}</span></button>`; }).join('')}${wait.length > 4 ? `<button class="more" data-more>${wait.length - 4}개 더 보기</button>` : ''}</div>` : ''}
   ${ch?.length ? `<details class="chgd" id="chg"><summary><span>${md(prev.reportDate)} 대비 달라진 것 <span class="b">${ch.length}건</span></span>${chev}</summary><div class="chg all">${ch.map(c => `<button ${c.home ? `data-h="${esc(c.id)}" data-go="homes"` : `data-d="${esc(c.id)}"`}><span><span class="st ${c.tone}">${esc(c.tag)}</span><h3>${esc(c.name)}</h3><span class="mut">${esc(c.text)}</span></span>${chev}</button>`).join('')}</div></details>` : ''}
   <p class="mut" style="text-align:center;margin-top:24px">${esc(r.version)} · ${C.longDay(r.reportDate)} ${C.hm(r.checkedAt)} 확인</p>`;
+}
+// 새로 찾은 집 카드. Muse가 조건에 맞춰 찾아 온 매물·단지 (homeIdeas)
+const ideaPic = h => pic({ imageUrl: h.imageUrl, images: h.images, category: '집' }, 'ph');
+const commuteLine = c => c ? [`회사까지 ${c.minutes}분`, c.transfers != null && (c.transfers ? `환승 ${c.transfers}번` : '환승 없음'), c.seat].filter(Boolean).join(' · ') : '';
+function ideaCards(r, max) {
+  const L = r.homeIdeas || [], prevIds = R[at + 1] ? new Set((R[at + 1].homeIdeas || []).map(h => h.id)) : null;
+  return L.slice(0, max).map(h => `<button class="idea" data-idea="${esc(h.id)}">${ideaPic(h)}<span class="tx"><span class="tg">${prevIds && !prevIds.has(h.id) ? '<span class="b">새로 찾음</span>' : ''}<span class="cat">${esc(h.area || '')}</span></span><h3>${esc(h.name)}</h3><span class="pr"><span class="price">${h.price ? eok(h.price) + '<small>억</small>' : '가격 미확인'}</span><span class="mut">${esc([h.priceBasis, h.areaM2 && `전용 ${h.areaM2}㎡`, h.builtYear && h.builtYear + '년'].filter(Boolean).join(' · '))}</span></span>${h.commute ? `<span class="cm">${esc(commuteLine(h.commute))}</span>` : ''}<span class="rs">${esc(h.why)}</span></span></button>`).join('');
+}
+function openIdea(id) {
+  const h = (rep().homeIdeas || []).find(x => x.id === id); if (!h) return;
+  const u = C.safeUrl(h.url), [im, ...imNext] = C.pics({ imageUrl: h.imageUrl, images: h.images }), c = h.commute;
+  const x = '<button class="x" aria-label="닫기"><svg width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m4 4 10 10M14 4 4 14"/></svg></button>';
+  const facts = [h.areaM2 && `전용 ${h.areaM2}㎡`, h.floor != null && h.floor + '층', h.builtYear && h.builtYear + '년', h.households && h.households.toLocaleString('ko-KR') + '세대', h.kind].filter(Boolean);
+  $('#dlg').innerHTML = `<div class="dimg"${im ? '' : ' style="height:72px;background:none"'}>${im ? `<img class="cov" src="${esc(im)}" data-next="${esc(JSON.stringify(imNext))}" alt="${esc(h.name)}" referrerpolicy="no-referrer">` : ''}${x}</div><div class="db"><div><span class="mut">${esc(h.area || '')}</span><h2 id="dt" style="margin-top:4px">${esc(h.name)}</h2><div class="big" style="margin-top:4px">${h.price ? `${eok(h.price)}<small>억</small>` : '<small>가격 미확인</small>'}</div>${h.priceBasis ? `<span class="b">${esc(h.priceBasis)}</span>` : ''}<div class="facts">${facts.map(f => `<span class="b n">${esc(f)}</span>`).join('')}</div></div>
+  ${c ? `<div class="card"><h3>회사까지</h3><div class="big" style="margin-top:6px">${esc(c.minutes)}<small>분</small></div><p class="mut">${esc([c.transfers != null && (c.transfers ? `환승 ${c.transfers}번` : '환승 없음'), c.route].filter(Boolean).join(' · '))}</p>${c.seat ? `<p style="margin-top:6px;font-weight:600;color:var(--blue)">${esc(c.seat)}</p>` : ''}${c.measuredAt ? `<p class="mut" style="margin-top:6px">${C.longDay(c.measuredAt)} ${C.hm(c.measuredAt)} 조회</p>` : ''}</div>` : ''}
+  <div class="card why" style="margin:0"><p><b>조건에 맞는 이유</b>${esc(h.why)}</p>${h.downside ? `<p><b>걸리는 점</b>${esc(h.downside)}</p>` : ''}${h.checks?.length ? `<p><b>동네 분위기 확인</b>${h.checks.map(esc).join('<br>')}</p>` : ''}${h.unknowns?.length ? `<p><b>미확인</b>${esc(h.unknowns.join(', '))}</p>` : ''}</div>
+  ${u ? `<a class="go" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${h.kind === '매물' ? '매물 보기' : '단지 정보 보기'}</a>` : '<p class="mut" style="text-align:center">링크가 없습니다.</p>'}</div>`;
+  $('#dlg').showModal(); $('#dlg').scrollTop = 0;
 }
 // 오늘 화면의 이사 요약: 후보별 실거래 막대와 달라진 점 한 줄
 function homeMini(r, ch) {
@@ -63,7 +82,8 @@ function drawHomes() {
   if (!H.length) { $('#homesBody').innerHTML = '<div class="card empty"><p class="mut">이사 후보가 없습니다.</p></div>'; return; }
   if (!H.some(h => h.id === homeId)) homeId = H[H.length - 1].id;
   const { base, top } = C.scale(H);
-  $('#homesBody').innerHTML = `<div class="card"><h2>후보 ${H.length}곳 실거래 비교</h2><p class="mut">막대를 누르면 아래 내용이 바뀝니다.</p><div class="cols" style="--n:${H.length}">${H.map((h, i) => `<button data-h="${esc(h.id)}" aria-pressed="${h.id === homeId}"><b>${h.salePrice ? eok(h.salePrice) : '?'}</b><i class="${h.salePrice ? '' : 'q'}" style="height:${h.salePrice ? Math.max(8, (h.salePrice - base) / (top - base) * 140) : 40}px;animation-delay:${i * 45}ms"></i><span>${C.shortName(h).map(esc).join('<br>')}</span></button>`).join('')}</div><p class="mut" style="margin-top:10px">단위 억 원. 막대는 ${eok(base).replace(/\.?0+$/, '')}억 원부터 그렸습니다.${H.some(h => !h.salePrice) ? ' 물음표는 가격 미확인입니다.' : ''}</p></div><div id="home" class="homegrid" style="grid-template-columns:minmax(0,1fr)"></div>${(r.news || []).filter(n => n.mine).map(n => `<button class="card rel" data-news="${esc(n.id)}" data-sec="${n.section === '국제' ? 'world' : 'news'}"><span><span class="b g">관련 뉴스</span><h3 style="margin-top:8px">${esc(n.title)}</h3><span class="mut">${esc(n.mine)}</span></span></button>`).join('')}`;
+  const IL = r?.homeIdeas || [], ideasTop = IL.length ? `<div class="full"><div class="head" style="margin-top:6px"><h2>새로 찾은 집 ${IL.length}곳</h2><span class="mut">${r.homeIdeasAt ? C.longDay(r.homeIdeasAt) + ' 찾음' : ''}</span></div><div class="ideas">${ideaCards(r, 99)}</div><div class="head"><h2>지금 후보</h2></div></div>` : '';
+  $('#homesBody').innerHTML = ideasTop + `<div class="card"><h2>후보 ${H.length}곳 실거래 비교</h2><p class="mut">막대를 누르면 아래 내용이 바뀝니다.</p><div class="cols" style="--n:${H.length}">${H.map((h, i) => `<button data-h="${esc(h.id)}" aria-pressed="${h.id === homeId}"><b>${h.salePrice ? eok(h.salePrice) : '?'}</b><i class="${h.salePrice ? '' : 'q'}" style="height:${h.salePrice ? Math.max(8, (h.salePrice - base) / (top - base) * 140) : 40}px;animation-delay:${i * 45}ms"></i><span>${C.shortName(h).map(esc).join('<br>')}</span></button>`).join('')}</div><p class="mut" style="margin-top:10px">단위 억 원. 막대는 ${eok(base).replace(/\.?0+$/, '')}억 원부터 그렸습니다.${H.some(h => !h.salePrice) ? ' 물음표는 가격 미확인입니다.' : ''}</p></div><div id="home" class="homegrid" style="grid-template-columns:minmax(0,1fr)"></div>${(r.news || []).filter(n => n.mine).map(n => `<button class="card rel" data-news="${esc(n.id)}" data-sec="${n.section === '국제' ? 'world' : 'news'}"><span><span class="b g">관련 뉴스</span><h3 style="margin-top:8px">${esc(n.title)}</h3><span class="mut">${esc(n.mine)}</span></span></button>`).join('')}`;
   drawHome();
 }
 function drawHome() {
@@ -130,6 +150,7 @@ document.addEventListener('click', async e => {
   if (s.at) { at = +s.at; F = '전체'; draw(); return go('today'); }
   if (s.go) return go(s.go);
   if (s.d) return openDeal(s.d);
+  if (s.idea) return openIdea(s.idea);
   if (s.f) { F = s.f; document.querySelectorAll('#filters button').forEach(x => x.setAttribute('aria-pressed', x === b)); document.querySelectorAll('.deal').forEach(c => c.hidden = !(F === '전체' || c.dataset.c === F || c.dataset.v === F)); }
   if (s.mon) { const [y, m] = month.split('-').map(Number); month = new Date(Date.UTC(y, m - 1 + +s.mon, 1)).toISOString().slice(0, 7); drawBox(); }
   if (s.logout !== undefined) { store.clear(); R = []; at = 0; await fb.logout(); }

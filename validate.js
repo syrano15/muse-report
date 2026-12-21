@@ -109,6 +109,27 @@ export function validate(text, today = kstToday()) {
     });
   });
 
+  // 새로 찾은 집은 없어도 된다. 있으면 6억 이하, 8곳까지, 왜 맞는지와 링크가 있어야 한다.
+  maybe(d, 'homeIdeas', Array.isArray, '목록이어야 합니다.');
+  maybe(d, 'homeIdeasAt', isDay, '날짜여야 합니다.');
+  if (list('homeIdeas').length > 8) bad('homeIdeas', '8곳까지만 넣습니다.');
+  const iid = new Map();
+  each('homeIdeas', 'name', (o, at) => {
+    uid(o, at, iid);
+    for (const k of ['name', 'area', 'why']) need(o, k, isStr, '비어 있습니다.', at);
+    need(o, 'kind', v => v === '매물' || v === '단지', '매물 또는 단지여야 합니다.', at);
+    maybe(o, 'price', v => isNum(v) && v >= 1e7, '원 단위 숫자여야 합니다. 예: 580000000', at);
+    if (isNum(o.price) && o.price > 6e8) bad(at + 'price', '6억 원 이하만 넣습니다.');
+    maybe(o, 'priceBasis', v => ['매물 호가', '실거래'].includes(v), '매물 호가 또는 실거래여야 합니다.', at);
+    for (const k of ['areaM2', 'floor', 'builtYear', 'households']) maybe(o, k, isNum, '숫자여야 합니다.', at);
+    for (const k of ['downside']) maybe(o, k, v => typeof v === 'string', '글자여야 합니다.', at);
+    for (const k of ['checks', 'unknowns']) maybe(o, k, strings, '글자 목록이어야 합니다.', at);
+    need(o, 'url', isUrl, '매물이나 단지 정보 주소가 있어야 합니다.', at);
+    maybe(o, 'imageUrl', isUrl, 'http로 시작하는 주소여야 합니다.', at);
+    maybe(o, 'images', v => Array.isArray(v) && v.length <= 5 && v.every(isUrl), '사진 주소 5개 이하 목록이어야 합니다.', at);
+    maybe(o, 'commute', isObj, '{ } 객체여야 합니다.', at);
+    if (isObj(o.commute)) { const p = at + 'commute.'; need(o.commute, 'minutes', isNum, '숫자여야 합니다.', p); maybe(o.commute, 'transfers', isNum, '숫자여야 합니다.', p); for (const k of ['route', 'seat']) maybe(o.commute, k, v => typeof v === 'string', '글자여야 합니다.', p); maybe(o.commute, 'measuredAt', isTime, '2026-12-21T07:30:00+09:00 형식이어야 합니다.', p); }
+  });
   const ranked = new Set();
   list('ranking').forEach((id, i) => {
     if (!ids.has(id)) return bad(`ranking[${i}]`, `${id}가 deals에 없습니다.`);
@@ -151,7 +172,7 @@ export function validate(text, today = kstToday()) {
   if (size > 400000) bad('전체 크기', `${size}바이트입니다. 400,000바이트보다 작아야 합니다. 이미지를 넣지 않았는지 확인하세요.`);
   return {
     ok: errors.length === 0, errors, data: d,
-    summary: { date: d.reportDate, version: d.version, test: d.test === true, deals: list('deals').length, homes: list('homes').length, news: list('news').length, noImage: list('deals').filter(o => ['추천', '대기', '비추천'].includes(o?.decision) && !isUrl(o.imageUrl) && !o.images?.length).map(o => o.title), bytes: size }
+    summary: { date: d.reportDate, version: d.version, test: d.test === true, deals: list('deals').length, homes: list('homes').length, homeIdeas: list('homeIdeas').length, news: list('news').length, noImage: list('deals').filter(o => ['추천', '대기', '비추천'].includes(o?.decision) && !isUrl(o.imageUrl) && !o.images?.length).map(o => o.title), bytes: size }
   };
 }
 
