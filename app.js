@@ -3,7 +3,7 @@ import * as fb from './fb.js';
 import * as C from './calc.js?v=130';
 import * as News from './news.js';
 
-const APP = '1.3.1', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
+const APP = '1.3.2', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
 const $ = s => document.querySelector(s), { esc, money, md, eok } = C;
 let R = [], at = 0, F = '전체', homeId = null, month = null, cur = 'today', loadedAt = 0, app = matchMedia('(display-mode: standalone)').matches;
 const rep = () => R[at], latest = () => at === 0;
@@ -36,7 +36,7 @@ function drawToday() {
   <div class="two"><div><div class="head"><h2>다가오는 일정</h2></div><ul class="card due">${due.length ? due.map(x => { const [a, b] = C.when(x.at); return `<li><time>${a}<small>${b || ''}</small></time><span><h3>${esc(x.title)}</h3>${x.note ? `<span class="mut">${esc(x.note)}</span>` : ''}</span></li>`; }).join('') : '<li style="display:block"><span class="mut">예정된 일정이 없습니다.</span></li>'}</ul></div>
   <div><div class="head"><h2>이사 후보</h2><button class="lk" data-go="homes">자세히</button></div>${homeMini(r, ch)}</div></div>
   ${r.homeIdeas?.length ? `<div class="head"><h2>새로 찾은 집</h2><button class="lk" data-go="homes">${r.homeIdeas.length > 3 ? `전체 ${r.homeIdeas.length}곳` : '이사에서 보기'}</button></div><div class="ideas">${ideaCards(r, 3)}</div>` : ''}
-  ${wait.length ? `<div class="head"><h2>Muse가 지켜보는 상품</h2><span class="mut">가격·조건이 맞으면 추천으로 올라옵니다 · ${wait.length}개</span></div><div class="wl">${wait.map(d => { const o = C.off(d), n = note(d); return `<button class="wi" data-d="${esc(d.id)}">${pic(d, 'ph')}<span class="tx"><span class="tg"><span class="b n">${esc(d.decision)}</span>${o > 0 ? `<span class="b g">${o}% 할인</span>` : ''}</span><h3>${esc(d.title)}</h3><span class="price">${money(d.price, d.currency)}</span>${n ? `<span class="due">${esc(n)}</span>` : ''}</span></button>`; }).join('')}${wait.length > 4 ? `<button class="more" data-more>${wait.length - 4}개 더 보기</button>` : ''}</div>` : ''}
+  ${wait.length ? `<div class="head"><h2>Muse가 지켜보는 상품</h2><span class="mut">가격·조건이 맞으면 추천으로 올라옵니다 · ${wait.length}개</span></div><div class="wl">${wait.map(d => { const o = C.off(d), n = note(d); return `<button class="wi" data-d="${esc(d.id)}">${pic(d, 'ph')}<span class="tx"><span class="tg"><span class="b n">${esc({ 대기: '가격 기다리는 중', 감시: '지켜보는 중' }[d.decision] || d.decision)}</span>${o > 0 ? `<span class="b g">${o}% 할인</span>` : ''}</span><h3>${esc(d.title)}</h3><span class="price">${money(d.price, d.currency)}</span>${n ? `<span class="due">${esc(n)}</span>` : ''}</span></button>`; }).join('')}${wait.length > 4 ? `<button class="more" data-more>${wait.length - 4}개 더 보기</button>` : ''}</div>` : ''}
   ${ch?.length ? `<details class="chgd" id="chg"><summary><span>${md(prev.reportDate)} 대비 달라진 것 <span class="b">${ch.length}건</span></span>${chev}</summary><div class="chg all">${ch.map(c => `<button ${c.home ? `data-h="${esc(c.id)}" data-go="homes"` : `data-d="${esc(c.id)}"`}><span><span class="st ${c.tone}">${esc(c.tag)}</span><h3>${esc(c.name)}</h3><span class="mut">${esc(c.text)}</span></span>${chev}</button>`).join('')}</div></details>` : ''}
   <p class="mut" style="text-align:center;margin-top:24px">${esc(r.version)} · ${C.longDay(r.reportDate)} ${C.hm(r.checkedAt)} 확인</p>`;
 }
