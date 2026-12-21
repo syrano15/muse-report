@@ -40,7 +40,7 @@
 .nw .my{background:#eef4fd;border-radius:20px;padding:20px;margin-top:28px}
 /* 앱 안에서 */
 .view.flat{padding:0}
-nav{grid-template-columns:repeat(3,minmax(0,1fr))}nav::before{width:calc((100% - 12px)/3)}
+nav{grid-template-columns:repeat(4,minmax(0,1fr))}nav::before{width:calc((100% - 12px)/4)}
 .sub{display:flex;gap:2px;margin:0 -10px;pointer-events:auto}.sub button{flex:0 0 auto;min-height:44px;padding:0 10px;font-size:16px;font-weight:500;color:#b9c6f2}
 .sub button[aria-current]{color:#fff;font-weight:600}.sub button[aria-current] span{box-shadow:0 3px 0 #fff;padding-bottom:3px}
 .bar{padding-top:10px}.bar h1{margin-top:12px}

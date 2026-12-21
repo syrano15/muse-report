@@ -1,9 +1,9 @@
 import { firebaseConfig } from './config.js';
 import * as fb from './fb.js';
-import * as C from './calc.js?v=130';
-import * as News from './news.js';
+import * as C from './calc.js?v=150';
+import * as News from './news.js?v=150';
 
-const APP = '1.4.0', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
+const APP = '1.5.0', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
 const $ = s => document.querySelector(s), { esc, money, md, eok } = C;
 let R = [], at = 0, F = '전체', homeId = null, month = null, cur = 'today', loadedAt = 0, app = matchMedia('(display-mode: standalone)').matches;
 const rep = () => R[at], latest = () => at === 0;
@@ -120,8 +120,8 @@ function openDeal(id) {
 
 /* ---------- 이동 ---------- */
 const N = [['today', '오늘', '<path d="M3 10 12 3l9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>'], ['deals', '핫딜', '<path d="M3 12V4a1 1 0 0 1 1-1h8l9 9-9 9z"/><circle cx="8" cy="8" r="1.4"/>'], ['homes', '이사', '<path d="M5 21V4h9v17M14 9h5v12M3 21h18M8 8h3M8 12h3M8 16h3"/>'], ['box', '보고함', '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>']];
-const MINE = N.map(n => n[0]), SEC = { news: ['뉴스', '국내'], world: ['국제', '국제'] }, VIEWS = [...MINE, 'news', 'world'], pos = {};
-const TABS = [['today', '내 보고서', N[0][2]], ['news', '뉴스', '<path d="M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v9a2 2 0 0 1-2 2M8 9h5M8 13h5"/>'], ['world', '국제', '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>']];
+const MINE = N.map(n => n[0]), SEC = { news: ['뉴스', '국내'], world: ['국제', '국제'], sports: ['스포츠', '스포츠'] }, VIEWS = [...MINE, 'news', 'world', 'sports'], pos = {};
+const TABS = [['today', '내 보고서', N[0][2]], ['news', '뉴스', '<path d="M4 5h13v13a2 2 0 0 0 2 2H6a2 2 0 0 1-2-2zM17 9h3v9a2 2 0 0 1-2 2M8 9h5M8 13h5"/>'], ['world', '국제', '<circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17M12 3.5c5 5 5 12 0 17M12 3.5c-5 5-5 12 0 17"/>'], ['sports', '스포츠', '<circle cx="12" cy="12" r="8.5"/><path d="M7.2 5.2c1.9 2 1.9 11.6 0 13.6M16.8 5.2c-1.9 2-1.9 11.6 0 13.6"/>']];
 $('#nav').innerHTML = TABS.map(n => `<button data-go="${n[0]}"><svg viewBox="0 0 24 24">${n[2]}</svg>${n[1]}</button>`).join('');
 // 내 보고서 안의 메뉴(오늘·핫딜·이사·보고함). 위에 붙어 다닌다
 function drawSub() {
@@ -130,9 +130,9 @@ function drawSub() {
 addEventListener('scroll', () => $('#subnav').classList.toggle('stuck', scrollY > 4), { passive: true });
 let openId = null;
 function drawNews() {
-  for (const k of ['news', 'world']) {
+  for (const k of ['news', 'world', 'sports']) {
     const r = rep(), box = document.getElementById(k).firstElementChild, all = r?.news, items = (all || []).filter(n => n.section === SEC[k][1]), n = k === cur && openId && items.find(x => x.id === openId);
-    n ? News.detail(box, n, SEC[k][0]) : News.list(box, { title: SEC[k][0], day: C.longDay(r?.reportDate || C.kst(new Date())), items, empty: all ? '' : '아직 받은 뉴스가 없습니다. Muse가 뉴스를 보내면 여기에 나옵니다.' });
+    n ? News.detail(box, n, SEC[k][0]) : News.list(box, { title: SEC[k][0], day: C.longDay(r?.reportDate || C.kst(new Date())), items, empty: !all ? '아직 받은 뉴스가 없습니다. Muse가 뉴스를 보내면 여기에 나옵니다.' : k === 'sports' ? '오늘은 LG 트윈스와 해외축구 새 소식이 없습니다.' : '' });
   }
 }
 function show(id, first) { cur = id; $('#subnav').hidden = !MINE.includes(id); document.querySelectorAll('#subnav button').forEach(b => b.dataset.go === id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); VIEWS.forEach(n => { const v = document.getElementById(n), on = n === id; v.hidden = !on; v.classList.toggle('in', on && !first && !SEC[n]); });

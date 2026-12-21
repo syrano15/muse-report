@@ -44,6 +44,6 @@ export function detail(box, n, back) {
   ${(n.qa || []).map(q => `<section class="sec"><h3>${esc(q.q)}</h3><p>${esc(q.a)}</p>${q.points?.length ? `<div style="margin-top:16px">${q.points.map((p, i) => `<details${i ? '' : ' open'}><summary><i>${i + 1}</i>${esc(p.title)}${R}<path d="m5 8 5 5 5-5"/></svg></summary><div class="cmp">${p.sides.map(s => `<div><b>${esc(s.who)}</b>${esc(s.say)}</div>`).join('')}</div></details>`).join('')}</div>` : ''}</section>`).join('')}
   ${n.unknown ? `<section class="sec"><h3>아직 모르는 것</h3><p>${esc(n.unknown)}</p></section>` : ''}
   ${n.dates?.length ? `<section class="sec"><h3>앞으로 볼 날짜</h3>${dates(n.dates)}</section>` : ''}
-  ${n.links?.length ? `<section class="sec src"><h3 style="margin-bottom:12px">원문 기사</h3>${n.links.map(l => web(l.url) ? `<a href="${esc(web(l.url))}" target="_blank" rel="noopener noreferrer"><span><b>${esc(l.source)}</b><small>${esc(l.why)}</small></span>${R}<path d="M6 14 14 6M7 6h7v7"/></svg></a>` : '').join('')}</section>` : ''}</article></div>`;
+  ${n.links?.length ? `<section class="sec src"><h3 style="margin-bottom:12px">${n.section === '스포츠' ? '원문·영상' : '원문 기사'}</h3>${n.links.map(l => web(l.url) ? `<a href="${esc(web(l.url))}" target="_blank" rel="noopener noreferrer"><span><b>${esc(l.source)}</b><small>${esc(l.why)}</small></span>${R}<path d="M6 14 14 6M7 6h7v7"/></svg></a>` : '').join('')}</section>` : ''}</article></div>`;
   return fill(box, [n]);
 }

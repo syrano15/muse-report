@@ -147,11 +147,13 @@ export function validate(text, today = kstToday()) {
   });
   // 뉴스는 없어도 된다. 있으면 처음 보는 사람이 물을 질문과 서로 다른 언론사 2곳이 있어야 한다.
   maybe(d, 'news', Array.isArray, '목록이어야 합니다.');
-  if (list('news').length > 20) bad('news', '20개까지만 넣습니다.');
+  if (list('news').filter(o => o?.section !== '스포츠').length > 20) bad('news', '국내·국제는 20개까지만 넣습니다.');
+  if (list('news').filter(o => o?.section === '스포츠').length > 10) bad('news', '스포츠는 10개까지만 넣습니다.');
   const nid = new Map(), https = v => isUrl(v) && v.startsWith('https:'), short = n => v => isStr(v) && v.length <= n;
   each('news', 'title', (o, at) => {
     uid(o, at, nid);
-    need(o, 'section', v => v === '국내' || v === '국제', '국내 또는 국제여야 합니다.', at);
+    need(o, 'section', v => ['국내', '국제', '스포츠'].includes(v), '국내, 국제, 스포츠 중 하나여야 합니다.', at);
+    const sp = o.section === '스포츠';
     need(o, 'tag', short(20), '20자 이하로 적어야 합니다.', at);
     need(o, 'title', v => short(40)(v) && v.split('\n').length <= 2, '40자 이하, 두 줄 이하로 적어야 합니다.', at);
     need(o, 'line', short(80), '80자 이하로 적어야 합니다.', at);
@@ -160,12 +162,13 @@ export function validate(text, today = kstToday()) {
     for (const k of ['photos', 'qa', 'dates', 'links']) need(o, k, Array.isArray, '[ ] 목록이어야 합니다. 없으면 []로 적습니다.', at);
     const sub = (k, fn) => (Array.isArray(o[k]) ? o[k] : []).forEach((x, i) => isObj(x) ? fn(x, `${at}${k}[${i}] `) : bad(`${at}${k}[${i}]`, '{ } 객체여야 합니다.'));
     sub('photos', (x, p) => { need(x, 'url', https, 'https로 시작하는 사진 파일 주소여야 합니다.', p); need(x, 'source', isStr, '사진 출처가 비어 있습니다.', p); need(x, 'alt', isStr, '사진 설명이 비어 있습니다.', p); });
-    if (Array.isArray(o.qa) && !o.qa.length) bad(at + 'qa', '처음 보는 사람이 물을 질문과 답이 하나 이상 있어야 합니다.');
+    if (!sp && Array.isArray(o.qa) && !o.qa.length) bad(at + 'qa', '처음 보는 사람이 물을 질문과 답이 하나 이상 있어야 합니다.');
     sub('qa', (x, p) => { for (const k of ['q', 'a']) need(x, k, isStr, '비어 있습니다.', p); maybe(x, 'points', Array.isArray, '목록이어야 합니다.', p);
       (Array.isArray(x.points) ? x.points : []).forEach((y, i) => { if (!isObj(y) || !isStr(y.title) || !Array.isArray(y.sides) || y.sides.length < 2 || !y.sides.every(z => isObj(z) && isStr(z.who) && isStr(z.say))) bad(`${p}points[${i}]`, 'title과 sides가 있어야 하고, sides에는 who와 say를 두 쪽 이상 적어야 합니다.'); }); });
     sub('dates', (x, p) => { need(x, 'at', isDay, '2026-12-29 같은 날짜여야 합니다.', p); need(x, 'text', isStr, '비어 있습니다.', p); });
     sub('links', (x, p) => { for (const k of ['source', 'why']) need(x, k, isStr, '비어 있습니다.', p); need(x, 'url', https, 'https로 시작하는 기사 주소여야 합니다.', p); });
-    if (Array.isArray(o.links) && new Set(o.links.filter(isObj).map(x => x.source)).size < 2) bad(at + 'links', '서로 다른 언론사 기사가 2개 이상 있어야 합니다.');
+    if (sp) { if (Array.isArray(o.links) && !o.links.length) bad(at + 'links', '기사나 영상 주소가 1개 이상 있어야 합니다.'); }
+    else if (Array.isArray(o.links) && new Set(o.links.filter(isObj).map(x => x.source)).size < 2) bad(at + 'links', '서로 다른 언론사 기사가 2개 이상 있어야 합니다.');
   });
   if (!isObj(d.criteria)) bad('criteria', '{ } 객체여야 합니다.');
   else for (const k of ['prefer', 'exclude', 'owned']) need(d.criteria, k, strings, '글자 목록이어야 합니다.', 'criteria.');
