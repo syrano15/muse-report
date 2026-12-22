@@ -3,7 +3,7 @@ import * as fb from './fb.js';
 import * as C from './calc.js?v=150';
 import * as News from './news.js?v=151';
 
-const APP = '1.5.3', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
+const APP = '1.5.4', ARCHIVE = 'https://claude.ai/artifact/PtVi4KkPtmFuKg8U4DZzTg', KEY = 'muse-report.cache.v1';
 const $ = s => document.querySelector(s), { esc, money, md, eok } = C;
 let R = [], at = 0, F = '전체', homeId = null, month = null, cur = 'today', loadedAt = 0, app = matchMedia('(display-mode: standalone)').matches;
 const rep = () => R[at], latest = () => at === 0;
@@ -125,7 +125,7 @@ const TABS = [['today', '내 보고서', N[0][2]], ['news', '뉴스', '<path d="
 $('#nav').innerHTML = TABS.map(n => `<button data-go="${n[0]}"><svg viewBox="0 0 24 24">${n[2]}</svg>${n[1]}</button>`).join('');
 // 내 보고서 안의 메뉴(오늘·핫딜·이사·보고함). 위에 붙어 다닌다
 function drawSub() {
-  $('#subnav .wrap').innerHTML = N.map(n => `<button data-go="${n[0]}"${n[0] === cur ? ' aria-current="page"' : ''}>${n[1]}</button>`).join('');
+  $('#subtabs').innerHTML = N.map(n => `<button data-go="${n[0]}"${n[0] === cur ? ' aria-current="page"' : ''}><svg viewBox="0 0 24 24" aria-hidden="true">${n[2]}</svg>${n[1]}</button>`).join('');
 }
 addEventListener('scroll', () => $('#subnav').classList.toggle('stuck', scrollY > 4), { passive: true });
 let openId = null;
@@ -135,7 +135,7 @@ function drawNews() {
     n ? News.detail(box, n, SEC[k][0]) : News.list(box, { title: SEC[k][0], day: C.longDay(r?.reportDate || C.kst(new Date())), items, empty: !all ? '아직 받은 뉴스가 없습니다. Muse가 뉴스를 보내면 여기에 나옵니다.' : k === 'sports' ? '오늘은 LG 트윈스와 해외축구 새 소식이 없습니다.' : '' });
   }
 }
-function show(id, first) { cur = id; $('#subnav').hidden = !MINE.includes(id); document.querySelectorAll('#subnav button').forEach(b => b.dataset.go === id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); VIEWS.forEach(n => { const v = document.getElementById(n), on = n === id; v.hidden = !on; v.classList.toggle('in', on && !first && !SEC[n]); });
+function show(id, first) { cur = id; $('#subnav').hidden = !MINE.includes(id); if (MINE.includes(id)) $('#subtabs').style.setProperty('--i', MINE.indexOf(id)); document.querySelectorAll('#subtabs button').forEach(b => b.dataset.go === id ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')); VIEWS.forEach(n => { const v = document.getElementById(n), on = n === id; v.hidden = !on; v.classList.toggle('in', on && !first && !SEC[n]); });
   const i = Math.max(0, TABS.findIndex(t => t[0] === id)); TABS.forEach((t, j) => { const b = $('#nav').children[j]; i === j ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'); }); $('#nav').style.setProperty('--i', i); scrollTo(0, 0); }
 const route = first => { const [h, sub] = location.hash.slice(1).split('/'), id = VIEWS.includes(h) ? h : 'today'; openId = SEC[id] && sub ? decodeURIComponent(sub) : null; show(id, first); if (SEC[id]) { drawNews(); scrollTo(0, openId ? 0 : pos[id] || 0); } };
 const go = id => { pos[id] = 0; location.hash.slice(1) === id ? route() : location.hash = id; };

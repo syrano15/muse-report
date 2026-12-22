@@ -117,18 +117,18 @@ a.wk{text-decoration:none;transition:transform 160ms var(--out)}a.wk:active{tran
 .deal[hidden]{display:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 a.lnk{display:inline-flex;align-items:center;text-decoration:none}
-/* 1.5.3 내 보고서 메뉴: 상자 없이 큰 글자와 밑줄. 위에 붙어 다닌다 */
-#subnav{position:sticky;top:0;z-index:15;background:var(--navy);padding:6px 0 0;transition:box-shadow 200ms ease}#subnav[hidden]{display:none}
+/* 1.5.4 내 보고서 메뉴: 아래 메뉴와 같은 한 덩어리 모양. 고른 칸의 흰 판이 옮겨 다닌다. 새로고침도 같은 줄 */
+#subnav{position:sticky;top:0;z-index:15;background:var(--navy);padding:12px 0;transition:box-shadow 200ms ease}#subnav[hidden]{display:none}
 #subnav.stuck{box-shadow:0 12px 24px -14px #0a0c22}
-#subnav .wrap{display:flex;gap:26px;position:relative}
-#subnav .wrap::after{content:"";position:absolute;left:16px;right:16px;bottom:0;height:1px;background:#ffffff24}
-#subnav button{position:relative;z-index:1;flex:none;min-height:54px;font-size:22px;font-weight:600;letter-spacing:-.02em;white-space:nowrap;color:#8f9bcb;transition:color 180ms ease}
-#subnav button:active{transform:none;color:#fff}
-#subnav button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;border-radius:3px 3px 0 0;background:#fff;transform:scaleX(0);transition:transform 200ms var(--out)}
-#subnav button[aria-current]{color:#fff}#subnav button[aria-current]::after{transform:none}
-@media(min-width:800px){#subnav .wrap{gap:40px}#subnav button{min-height:68px;font-size:28px}}
-@media (hover:hover) and (pointer:fine){#subnav button:not([aria-current]):hover{color:#d5ddfb}}
-.hero .top{justify-content:flex-end}
+#subnav .wrap{display:flex;align-items:center;gap:4px;padding-right:8px}
+#subtabs{position:relative;flex:1;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#1c2152;border-radius:20px;padding:5px}
+#subtabs::before{content:"";position:absolute;top:5px;bottom:5px;left:5px;width:calc((100% - 10px)/4);background:#fff;border-radius:15px;transform:translateX(calc(var(--i,0)*100%));transition:transform 240ms var(--io)}
+#subtabs button{position:relative;display:flex;align-items:center;justify-content:center;gap:9px;min-height:50px;font-size:18px;font-weight:600;white-space:nowrap;color:#b9c5f3;transition:transform 160ms var(--out),color 180ms ease}
+#subtabs button[aria-current]{color:var(--navy)}
+#subtabs svg{display:none;flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+@media(min-width:560px){#subtabs svg{display:block}#subtabs{border-radius:22px;padding:6px}#subtabs::before{top:6px;bottom:6px;left:6px;width:calc((100% - 12px)/4);border-radius:17px}#subtabs button{min-height:58px;font-size:20px}}
+@media (hover:hover) and (pointer:fine){#subtabs button:not([aria-current]):hover{color:#fff}}
+#subnav+#today .hero{margin-top:-52px}
 /* 오늘 화면 요약 줄 */
 .strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .strip>*{background:#fff;border-radius:20px;padding:12px 14px 13px;display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%}
