@@ -120,8 +120,9 @@ a.lnk{display:inline-flex;align-items:center;text-decoration:none}
 /* 1.2.0 내 보고서 메뉴: 위에 붙어 다니는 큰 버튼 */
 #subnav{position:sticky;top:0;z-index:15;background:var(--navy);padding:10px 0;transition:box-shadow 200ms ease}#subnav[hidden]{display:none}
 #subnav.stuck{box-shadow:0 12px 24px -14px #0a0c22}
-#subnav .wrap{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}#subnav .wrap::-webkit-scrollbar{display:none}
-#subnav button{flex:none;display:inline-flex;align-items:center;gap:7px;min-height:46px;padding:0 16px;border-radius:99px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff2e;color:#fff;font-size:16.5px;font-weight:600;transition:transform 160ms var(--out),background-color 180ms ease,color 180ms ease}
+#subnav .wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+#subnav button{display:flex;align-items:center;justify-content:center;gap:7px;min-height:58px;padding:0 6px;border-radius:99px;background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff2e;color:#fff;font-size:20px;font-weight:600;white-space:nowrap;transition:transform 160ms var(--out),background-color 180ms ease,color 180ms ease}
+@media(min-width:800px){#subnav .wrap{gap:12px}#subnav button{min-height:70px;font-size:25px}}
 #subnav button[aria-current]{background:#fff;color:var(--navy);box-shadow:none}
 #subnav i{font-style:normal;font-size:13px;font-weight:600;min-width:23px;height:22px;padding:0 7px;border-radius:99px;background:var(--blue);color:#fff;display:inline-grid;place-items:center}
 @media (hover:hover) and (pointer:fine){#subnav button:not([aria-current]):hover{background:#ffffff26}}
@@ -157,7 +158,7 @@ a.lnk{display:inline-flex;align-items:center;text-decoration:none}
 /* 지켜보는 상품, 달라진 것 */
 .wl{padding-block:4px}.wl .rows li:first-child{border:0}.wl .rows b{text-align:right}.wl .rows b small{font-weight:500}
 .wl .rows button{align-items:center;min-height:44px}
-.chgd{margin-top:28px;scroll-margin-top:80px}.chgd summary>span{display:inline-flex;align-items:center;gap:8px}.chgd .chg{padding:0 0 8px}.chgd .chg button:first-child{border-top:1px solid var(--line)}
+.chgd{margin-top:28px;scroll-margin-top:104px}.chgd summary>span{display:inline-flex;align-items:center;gap:8px}.chgd .chg{padding:0 0 8px}.chgd .chg button:first-child{border-top:1px solid var(--line)}
 .pick .ph.noimg{display:grid;place-items:center}.head{min-height:44px}.wl .rows b{flex:none}
 /* 1.2.1 보류 중인 상품: 사진·가격 카드, 4개 넘으면 더 보기 */
 .wl{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));padding:0;background:none}
